@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Rag\Citations;
 use App\Rag\ContextAssembler;
 use App\Rag\KbRetriever;
+use App\Rag\Retriever;
 use App\Rag\TokenCounter;
 use App\Support\ContextBudget;
 use App\Support\ResponseText;
@@ -15,7 +16,8 @@ use Illuminate\Support\Facades\Log;
 /**
  * 第 6 章 RAG：检索 → 按权限过滤 → 装上下文 → 带引用回答 → 检查引用。
  *
- * 上下文预算、检索条数和最低相似度来自 config('services.rag')。
+ * 上下文预算、检索条数和最低相似度来自 config('services.rag')；
+ * 用哪种检索（向量、混合、是否重排序）也在那里选，见 AppServiceProvider。
  */
 final class KbAnswerer
 {
@@ -27,7 +29,7 @@ final class KbAnswerer
 
     public function __construct(
         private readonly OpenAiResponses $client,
-        private readonly KbRetriever $retriever,
+        private readonly Retriever $retriever,
         private readonly ContextAssembler $assembler,
         private readonly TokenCounter $counter,
     ) {

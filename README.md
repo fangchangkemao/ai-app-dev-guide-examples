@@ -16,9 +16,9 @@ LearnKu 课程[《工程师 AI 应用开发指南》](https://learnku.com/course
 | `ch03-prompt-engineering/` | 第 3 章 面向开发者的 Prompt Engineering（Prompt 文本、测试集） | 已对齐已发布文章 |
 | `ch04-structured-output/` | 第 4 章 Structured Output（含 Python、Node 对照） | 代码先行，文章未发布 |
 | `ch05-tool-calling/` | 第 5 章 Tool Calling（含 Python、Node 对照） | 代码先行，文章未发布 |
-| `ch06-rag/` | 第 6 章 RAG（示例文档、评估集，含 Python、Node 对照） | 代码先行，文章未发布 |
-| `ch07-agent/` | 第 7 章 AI Agent（轨迹文件，含 Python、Node 对照） | 代码先行，文章未发布 |
-| `ch08-ai-coding/` … `ch11-appendix/` | 第 8～11 章 | 只有计划，见各目录 README |
+| `ch06-rag/` | 第 6 章 RAG（示例文档、评估集，含 Python、Node 对照；6-6 混合检索、6-7 重排序只有 Laravel） | 代码先行，文章未发布 |
+| `ch07-agent/` | 第 7 章 AI Agent（轨迹文件，含 Python、Node 对照；7-4 规划、7-5 记忆、7-7 多智能体只有 Laravel） | 代码先行，文章未发布 |
+| `ch08-ai-coding/` … `ch11-appendix/` | 第 8～11 章 | 只有计划（已按文章标题重排），见各目录 README |
 
 为什么 Laravel 代码不放在各章目录里：示例是同一个应用逐章长出来的（第 3 章的模板接在第 2 章的调用层上，第 5 章复用第 2 章的响应解析），拆成每章一个应用就得复制这些文件。各章目录放该章的说明、文章里展示的片段（`snippets/`）、Prompt 文本和其他语言的示例。
 

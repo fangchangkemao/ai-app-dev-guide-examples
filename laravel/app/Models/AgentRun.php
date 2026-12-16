@@ -18,11 +18,11 @@ class AgentRun extends Model
     public const STOPPED = 'stopped';
 
     protected $fillable = ['user_id', 'status', 'stop_reason', 'input', 'model_calls', 'input_tokens', 'output_tokens',
-        'cost_usd', 'pending_call', 'answer'];
+        'cost_usd', 'pending_call', 'answer', 'plan'];
 
     protected function casts(): array
     {
-        return ['input' => 'array', 'pending_call' => 'array', 'cost_usd' => 'float',
+        return ['input' => 'array', 'pending_call' => 'array', 'plan' => 'array', 'cost_usd' => 'float',
             'model_calls' => 'integer', 'input_tokens' => 'integer', 'output_tokens' => 'integer'];
     }
 

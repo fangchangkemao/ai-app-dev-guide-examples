@@ -12,7 +12,7 @@ use App\Services\OpenAiEmbeddings;
  * 权限过滤发生在排序之前、在数据库查询里：提问者看不到的片段不参与打分，
  * 也就不会进入上下文。能看哪些受众由登录用户决定，不由问题或模型决定（接 3-4）。
  */
-final class KbRetriever
+final class KbRetriever implements Retriever
 {
     public function __construct(private readonly OpenAiEmbeddings $embeddings)
     {

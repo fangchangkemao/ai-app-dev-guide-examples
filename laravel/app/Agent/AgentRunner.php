@@ -20,6 +20,9 @@ use RuntimeException;
  * 3. 工具分级：只读工具直接执行，实现了 RequiresConfirmation 的工具等人确认；
  * 4. 状态落库：每完成一小步就保存，advance() 可以在任何一步之后重新调用，从保存的位置继续。
  *
+ * 另有三样可选的：先做计划再执行（7-4，startWithPlan）、长期记忆放回上下文（7-5，MemoryStore）、
+ * 较早的工具结果发送前截短（7-5，History）。
+ *
  * 下一步做什么由模型决定，这是它和第 5 章固定流程的区别；能做什么、做到哪里停，仍然由这里的代码决定。
  */
 final class AgentRunner
@@ -33,6 +36,8 @@ final class AgentRunner
     public function __construct(
         private readonly OpenAiResponses $client,
         private readonly ToolRegistry $tools,
+        private readonly Planner $planner,
+        private readonly MemoryStore $memories,
     ) {
     }
 
@@ -43,6 +48,28 @@ final class AgentRunner
             'status' => AgentRun::RUNNING,
             'input' => [['role' => 'user', 'content' => $message]],
         ]);
+    }
+
+    /**
+     * 7-4：先做计划再开始。计划那一次模型调用同样计入次数和费用；
+     * 计划没通过检查时抛出 StructuredOutputException，不创建运行。
+     */
+    public function startWithPlan(User $user, string $message): AgentRun
+    {
+        $planned = $this->planner->plan($message, $this->tools);
+
+        $run = $this->start($user, $message);
+        $run->plan = $planned['steps'];
+        $run->model_calls = 1;
+        $cost = $this->cost($planned['usage']);
+        if ($cost !== null) {
+            $run->input_tokens = $planned['usage']['input_tokens'];
+            $run->output_tokens = $planned['usage']['output_tokens'];
+            $run->cost_usd = $cost;
+        }
+        $this->save($run, 'plan', null, ['cost_usd' => $cost, 'tools' => array_column($planned['steps'], 'tool')]);
+
+        return $cost === null ? $this->stop($run, 'cost_unknown') : $run;
     }
 
     /** 往前推进，直到完成、停止或需要人确认。可以重复调用：已保存的步骤不会重做。 */
@@ -96,6 +123,13 @@ final class AgentRunner
         $name = (string) ($call['name'] ?? '');
         $arguments = (string) ($call['arguments'] ?? '');
 
+        // 7-4：有计划的运行只能用计划里出现过的工具
+        if ($run->plan !== null && !in_array($name, array_column($run->plan, 'tool'), true)) {
+            $this->saveResult($run, $call, ['error' => '这个工具不在计划里'], 'tool', $name);
+
+            return true;
+        }
+
         $parsed = $this->tools->parse($name, $arguments);
         if (isset($parsed['error'])) {
             $this->saveResult($run, $call, $parsed, 'tool', $name);
@@ -138,9 +172,14 @@ final class AgentRunner
     {
         $data = $this->client->create([
             'model' => $this->client->model(),
-            'instructions' => self::INSTRUCTIONS,
-            'input' => $run->input,
-            'tools' => $this->tools->definitions(),
+            'instructions' => $this->instructionsFor($run),
+            // 7-5：较早的大块工具结果发送前截短；落库的 input 不变
+            'input' => History::shrinkOldToolOutputs(
+                $run->input,
+                (int) config('services.agent.keep_tool_outputs'),
+                (int) config('services.agent.tool_output_chars'),
+            ),
+            'tools' => $this->definitionsFor($run),
             'max_output_tokens' => 2048,
             'store' => false,
             'include' => ['reasoning.encrypted_content'],
@@ -175,6 +214,32 @@ final class AgentRunner
         if ($cost === null && $run->status === AgentRun::RUNNING) {
             $this->stop($run, 'cost_unknown');
         }
+    }
+
+    /** 固定规则在前；计划（7-4）和这位用户的长期记忆（7-5）接在后面，没有就不加。 */
+    private function instructionsFor(AgentRun $run): string
+    {
+        $parts = [self::INSTRUCTIONS];
+        if ($run->plan !== null) {
+            $parts[] = Planner::describe($run->plan);
+        }
+        $memory = $this->memories->recall($run->user, (int) config('services.agent.memory_tokens'));
+        if ($memory !== '') {
+            $parts[] = $memory;
+        }
+
+        return implode("\n\n", $parts);
+    }
+
+    private function definitionsFor(AgentRun $run): array
+    {
+        $definitions = $this->tools->definitions();
+        if ($run->plan === null) {
+            return $definitions;
+        }
+        $planned = array_column($run->plan, 'tool');
+
+        return array_values(array_filter($definitions, static fn (array $d): bool => in_array($d['name'], $planned, true)));
     }
 
     /** 按 2-6 的公式估算一次调用的费用；用量缺失时返回 null。 */

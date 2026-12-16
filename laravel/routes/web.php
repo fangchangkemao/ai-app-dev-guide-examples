@@ -6,6 +6,7 @@ use App\Http\Controllers\InstallIssueController;
 use App\Http\Controllers\KbAnswerController;
 use App\Http\Controllers\PostSummaryController;
 use App\Http\Controllers\StreamSummaryController;
+use App\Http\Controllers\SupportTeamController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -81,4 +82,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/ai/agent/runs', [AgentRunController::class, 'store']);
         Route::post('/ai/agent/runs/{run}/confirm', [AgentRunController::class, 'confirm']);
     });
+});
+
+// 7-7 多智能体协作：协调者 + 只读专员，同步返回
+Route::middleware(['auth', 'throttle:10,1'])->group(function () {
+    Route::post('/ai/support/ask', SupportTeamController::class);
 });

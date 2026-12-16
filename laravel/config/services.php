@@ -51,6 +51,13 @@ return [
     'agent' => [
         'max_steps' => (int) env('AGENT_MAX_STEPS', 6),
         'max_cost_usd' => (float) env('AGENT_MAX_COST_USD', 0.05),
+        // 7-4：计划最多几步。7-5：放回上下文的长期记忆预算；较早的工具结果保留几条原样、其余截到多少字
+        'max_plan_steps' => 5,
+        'memory_tokens' => 300,
+        'keep_tool_outputs' => 2,
+        'tool_output_chars' => 2000,
+        // 7-7：一次多智能体协作里，协调者和专员加起来最多请求几次模型
+        'team_max_model_calls' => 8,
         'price_per_million' => [
             'input' => env('AGENT_PRICE_INPUT'),
             'cached_input' => env('AGENT_PRICE_CACHED_INPUT'),
@@ -60,6 +67,14 @@ return [
 
     // 第 6 章 RAG：检索条数、最低相似度、一次回答的上下文预算（Token）。
     // 预算按所选模型和任务定，这里的数只是示例应用的取值，不是任何模型的上限。
-    'rag' => ['top_k' => 4, 'min_score' => 0.2, 'context_tokens' => 6000],
+    'rag' => [
+        'top_k' => 4,
+        'min_score' => 0.2,
+        'context_tokens' => 6000,
+        // 6-6：vector 只用向量；hybrid 向量 + 关键词。6-7：rerank 打开后先取 rerank_pool 条再重排序
+        'retriever' => env('RAG_RETRIEVER', 'vector'),
+        'rerank' => (bool) env('RAG_RERANK', false),
+        'rerank_pool' => 12,
+    ],
 
 ];

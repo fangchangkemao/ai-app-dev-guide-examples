@@ -14,7 +14,7 @@ final class RetrievalEval
      *        should_find 为 false 表示这个受众不应该检索到该片段（用来测权限过滤）
      * @return array{total: int, hits: int, hit_rate: float, misses: list<string>}
      */
-    public static function run(KbRetriever $retriever, array $cases, int $topK, float $minScore): array
+    public static function run(Retriever $retriever, array $cases, int $topK, float $minScore): array
     {
         $misses = [];
         foreach ($cases as $case) {

@@ -29,6 +29,12 @@ final class ToolRegistry
         ], $this->tools));
     }
 
+    /** @return list<string> */
+    public function names(): array
+    {
+        return array_keys($this->tools);
+    }
+
     public function get(string $name): ?Tool
     {
         return $this->tools[$name] ?? null;

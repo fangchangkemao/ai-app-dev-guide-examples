@@ -81,6 +81,8 @@
 | 组装上下文与预算（接 1-2） | `app/Rag/ContextAssembler.php`、`app/Rag/TokenCounter.php`、`app/Rag/ByteUpperBoundTokenCounter.php` | `KbAnswerTest::test_material_is_trimmed_to_the_context_budget` |
 | 带引用的回答与引用检查 | `app/Services/KbAnswerer.php`、`app/Rag/Citations.php`；节选 `ch06-rag/snippets/6.citations.snippet.php` | `tests/Feature/Ch06/KbAnswerTest.php`、`VectorAndCitationsTest.php` |
 | 检索评估 | `app/Rag/RetrievalEval.php`、`ch06-rag/evalset.json` | `test_retrieval_hit_rate_on_the_small_eval_set` |
+| **6-6 Hybrid Search** | `app/Rag/Retriever.php`、`KeywordSearch.php`、`RankFusion.php`、`HybridRetriever.php`；节选 `ch06-rag/snippets/6-6.rank-fusion.snippet.php`；说明在 `ch06-rag/README.md`「6-6 混合检索」 | `tests/Unit/Ch06/KeywordAndFusionTest.php`、`tests/Feature/Ch06/HybridAndRerankTest.php` |
+| **6-7 Reranking** | `app/Rag/LlmReranker.php`、`RerankingRetriever.php`；节选 `ch06-rag/snippets/6-7.rerank-order.snippet.php`；检索方式的选择在 `AppServiceProvider`、`config/services.php` 的 `rag` | 同上 |
 | 接入应用 | `app/Http/Controllers/KbAnswerController.php`、`routes/web.php` | `KbAnswerTest.php` |
 | 其他语言 | `ch06-rag/python/rag.py`、`ch06-rag/node/rag.mjs` | 各自目录下的测试 |
 
@@ -95,21 +97,74 @@
 | 状态持久化与恢复（队列任务） | `app/Models/AgentRun.php`、`app/Jobs/AdvanceAgentRun.php`、迁移 `2026_12_17_000001_create_agent_tables.php` | `test_a_failed_step_is_retried_from_the_saved_state`、`test_resumes_when_interrupted_between_the_model_reply_and_the_tool` |
 | 固定流程与 Agent 同题对照 | `app/Services/RefundWorkflow.php`、`app/Support/RefundPolicy.php`；对照表在 `ch07-agent/README.md` | `tests/Feature/Ch07/AgentHttpAndWorkflowTest.php` |
 | 轨迹回放测试 | `ch07-agent/trajectories/*.json` | `tests/Feature/Ch07/TrajectoryReplayTest.php` |
+| **7-4 Planning** | `app/Agent/Planner.php`、`AgentRunner::startWithPlan()`、`agent_runs.plan`；节选 `ch07-agent/snippets/7-4.plan-allowlist.snippet.php` | `tests/Feature/Ch07/PlanningTest.php` |
+| **7-5 Memory** | `app/Agent/MemoryStore.php`、`app/Agent/History.php`、`app/Tools/RememberPreference.php`、`app/Models/AgentMemory.php`；节选 `ch07-agent/snippets/7-5.recall.snippet.php` | `tests/Feature/Ch07/MemoryTest.php` |
+| **7-7 多智能体协作** | `app/Agent/Team/Coordinator.php`、`Specialist.php`、`CallBudget.php`、`app/Tools/SearchKnowledgeBase.php`、`app/Http/Controllers/SupportTeamController.php`；节选 `ch07-agent/snippets/7-7.delegate.snippet.php` | `tests/Feature/Ch07/TeamTest.php` |
 | 接入应用 | `app/Http/Controllers/AgentRunController.php`、`routes/web.php` | `AgentHttpAndWorkflowTest.php` |
 | 其他语言 | `ch07-agent/python/agent.py`、`ch07-agent/node/agent.mjs` | 各自目录下的测试 |
 
-第 7 章为了区分「只检查」和「执行」，给第 5 章的 `ToolRegistry` 加了 `get()`、`parse()` 两个方法，`run()` 的行为不变。第 5 章文章如果贴 `ToolRegistry` 全文，以仓库现状为准。
+第 6、7 章只有上面加粗的 5 篇知道文章标题（6-6、6-7、7-4、7-5、7-7），其余各行仍按代码单元列，小节号待文章定稿后补。这 5 篇只有 Laravel 实现，没有 Python / Node 对照。
 
-## 第 8～11 章（只有计划）
+6-6 起 `KbAnswerer` 依赖的是 `Retriever` 接口（默认绑定仍是 `KbRetriever`）；7-4、7-5 给 `AgentRunner` 的构造函数加了 `Planner`、`MemoryStore` 两个参数，没有计划、没有记忆时发出的请求与之前逐字相同（轨迹回放测试未改）。
 
-| 章 | 目录 | 计划 |
+第 7 章为了区分「只检查」和「执行」，给第 5 章的 `ToolRegistry` 加了 `get()`、`parse()` 两个方法（7-4 又加了 `names()`），`run()` 的行为不变。第 5 章文章如果贴 `ToolRegistry` 全文，以仓库现状为准。
+
+## 第 8～11 章（只有计划，按文章标题重排于 2026-12-17）
+
+小节标题来自课程后台的文章目录，经转述得到，尚未公开，也没有在网站上逐条核对。每小节的具体计划在各目录 README。
+
+### 第 8 章 AI Coding（`ch08-ai-coding/`）
+
+这一章讲怎么用工具，大部分小节只写文章。仓库里只计划放三份文件。
+
+| 小节 | 仓库里放什么 |
+|---|---|
+| 8-1 AI Coding 的几种形态 | 不放 |
+| 8-2 Coding Agent 如何理解代码库 | 不放 |
+| 8-3 Rules 与 Instructions | 项目说明文件示例 |
+| 8-4 AI 辅助开发 | 不放 |
+| 8-5 Code Review | 评审清单（与 10-8 共用） |
+| 8-6 大型项目使用方法 | 不放 |
+| 8-7 Coding Agent 权限 | 权限配置示例 |
+| 8-8 常见问题 | 不放 |
+
+### 第 9 章 AI 应用工程化（`ch09-production/`，目录沿用旧名）
+
+每篇都要代码和测试。
+
+| 小节 | 计划的代码 | 复用 |
 |---|---|---|
-| 8 AI Coding | `ch08-ai-coding/` | 见目录 README |
-| 9 生产环境 | `ch09-production/` | 见目录 README |
-| 10 实战项目 | `ch10-capstone/` | 见目录 README |
-| 11 附录 | `ch11-appendix/` | 见目录 README |
+| 9-1 应用架构 | 统一的调用层 | `OpenAiResponses` |
+| 9-2 异步处理 | 队列任务、状态查询、并发上限 | 7 章的队列任务 |
+| 9-3 Timeout 与 Retry | `Retry-After`、退避、总截止时间 | 2-5 |
+| 9-4 Cache | 按模型 + Prompt 版本 + 输入缓存 | 3-5 |
+| 9-5 Observability | 调用记录表 | 2-6、`agent_steps` |
+| 9-6 Evaluation | 评估命令进 CI | 3-6、`RetrievalEval` |
+| 9-7 Production Safety | 发送前脱敏、输出检查、注入回归 | 3-4 |
+| 9-8 权限与审计 | 审计表与查询接口 | 3-4、6 章受众、7 章确认 |
+| 9-9 Fallback | 备用模型与降级 | 9-3 |
+| 9-10 成本管理 | 额度与用量报表 | 2-6、7 章费用上限 |
 
-章名与顺序来自课程简介和口头描述，不是公开目录。
+### 第 10 章 实战项目（`ch10-capstone/`）
+
+每篇一个能跑的功能和测试。
+
+| 小节 | 功能 | 复用 |
+|---|---|---|
+| 10-1 Laravel 接入 LLM | 从空项目到第一个接口 | 2-3 |
+| 10-2 Streaming Chat | 多轮流式对话 | 2-4、1-2 |
+| 10-3 Structured Output 用户反馈分析 | 反馈分类与汇总 | 第 4 章 |
+| 10-4 Tool Calling 查询订单状态 | 只读订单查询 | 第 5 章 |
+| 10-5 RAG 知识库 | 入库命令 + 带引用问答 | 第 6 章 |
+| 10-6 AI 客服 | 知识库 + 订单 + 转人工 | 7-7、10-4、10-5 |
+| 10-7 AI 工单助手 | 工单草稿，人确认后创建 | 第 4 章、7 章确认 |
+| 10-8 AI 代码 Review | 对 diff 给结构化意见 | 第 4 章、8-5 |
+| 10-9 AI Agent 实战 | 带计划、记忆、上限的售后 Agent | 第 7 章 |
+| 10-10 Production Checklist | 清单 + 自检命令 | 第 9 章 |
+
+### 第 11 章 附录（`ch11-appendix/`）
+
+只写文章，不写代码：AI 与 ML 基础术语 / 模型训练 / Linux 与 CLI 环境问题 / Python 环境 / Docker 部署问题 / GPU 与推理部署。
 
 ---
 
