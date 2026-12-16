@@ -93,4 +93,16 @@ class InstallIssueSchemaTest extends TestCase
         );
         $this->assertSame([], InstallIssueSchema::businessErrors(self::valid(['environment' => null, 'needs_more_info' => true]), self::POST));
     }
+
+    public function test_empty_strings_count_as_missing(): void
+    {
+        // 可空字段可能拿到 "" 而不是 null；空串是任何文本的子串，不能让它混过「原文里找得到」
+        $empty = ['framework_version' => '', 'environment' => '  ', 'error_text' => ''];
+
+        $this->assertSame(
+            ['关键信息缺失时 needs_more_info 必须为 true'],
+            InstallIssueSchema::businessErrors(self::valid($empty), self::POST),
+        );
+        $this->assertSame([], InstallIssueSchema::businessErrors(self::valid($empty + ['needs_more_info' => true]), self::POST));
+    }
 }

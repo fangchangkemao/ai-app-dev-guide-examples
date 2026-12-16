@@ -78,14 +78,15 @@ def decode(text: str) -> dict:
 
 
 def business_errors(issue: dict, post: str) -> list[str]:
-    """第二层：业务。Schema 管不到内容是否来自这篇帖子。"""
+    """第二层：业务。Schema 管不到内容是否来自这篇帖子。可空字段可能拿到 ""，和 null 一样当作没有。"""
     squash = lambda s: re.sub(r"\s+", " ", s.strip())
+    blank = lambda v: v is None or v.strip() == ""
     haystack, errors = squash(post), []
-    if issue["error_text"] is not None and squash(issue["error_text"]) not in haystack:
+    if not blank(issue["error_text"]) and squash(issue["error_text"]) not in haystack:
         errors.append("error_text 不是原文中的文字")
-    if issue["framework_version"] is not None and squash(issue["framework_version"]) not in haystack:
+    if not blank(issue["framework_version"]) and squash(issue["framework_version"]) not in haystack:
         errors.append("framework_version 在原文中找不到")
-    missing = any(issue[k] is None for k in ("framework_version", "environment", "error_text"))
+    missing = any(blank(issue[k]) for k in ("framework_version", "environment", "error_text"))
     if missing and issue["needs_more_info"] is False:
         errors.append("关键信息缺失时 needs_more_info 必须为 true")
     return errors

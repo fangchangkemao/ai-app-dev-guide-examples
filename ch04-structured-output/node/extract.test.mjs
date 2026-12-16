@@ -47,6 +47,12 @@ test('well-formed but fabricated content is a business error', async () => {
     assert.deepEqual(businessErrors({ ...VALID, environment: null, needs_more_info: true }, POST), []);
 });
 
+test('empty strings count as missing', () => {
+    const empty = { ...VALID, framework_version: '', environment: '  ', error_text: '' };
+    assert.deepEqual(businessErrors(empty, POST), ['关键信息缺失时 needs_more_info 必须为 true']);
+    assert.deepEqual(businessErrors({ ...empty, needs_more_info: true }, POST), []);
+});
+
 test('refusal and truncation are not parsed', async () => {
     const refusal = { status: 'completed', output: [{ type: 'message', content: [{ type: 'refusal', refusal: '无法协助' }] }] };
     await assert.rejects(extract(POST, { model: 'm', send: async () => refusal }), /拒绝/);

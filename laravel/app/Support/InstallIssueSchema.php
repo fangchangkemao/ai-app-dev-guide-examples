@@ -87,6 +87,7 @@ final class InstallIssueSchema
 
     /**
      * 第二层：业务。Schema 管不到「内容是否来自这篇帖子」和「字段之间是否自洽」。
+     * 可空字段除了 null 还可能拿到空字符串，这里把两者都当作「没有」。
      *
      * @return list<string> 空数组表示通过
      */
@@ -95,18 +96,23 @@ final class InstallIssueSchema
         $errors = [];
         $haystack = self::squash($post);
 
-        if ($data['error_text'] !== null && !str_contains($haystack, self::squash($data['error_text']))) {
+        if (!self::blank($data['error_text']) && !str_contains($haystack, self::squash($data['error_text']))) {
             $errors[] = 'error_text 不是原文中的文字';
         }
-        if ($data['framework_version'] !== null && !str_contains($haystack, self::squash($data['framework_version']))) {
+        if (!self::blank($data['framework_version']) && !str_contains($haystack, self::squash($data['framework_version']))) {
             $errors[] = 'framework_version 在原文中找不到';
         }
-        $missing = $data['framework_version'] === null || $data['environment'] === null || $data['error_text'] === null;
+        $missing = self::blank($data['framework_version']) || self::blank($data['environment']) || self::blank($data['error_text']);
         if ($missing && $data['needs_more_info'] === false) {
             $errors[] = '关键信息缺失时 needs_more_info 必须为 true';
         }
 
         return $errors;
+    }
+
+    private static function blank(?string $value): bool
+    {
+        return $value === null || trim($value) === '';
     }
 
     private static function squash(string $text): string

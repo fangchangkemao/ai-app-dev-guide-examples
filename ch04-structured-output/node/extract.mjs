@@ -66,14 +66,15 @@ export function decode(text) {
     return data;
 }
 
-// 第二层：业务
+// 第二层：业务。可空字段可能拿到 ''，和 null 一样当作没有
 export function businessErrors(issue, post) {
     const squash = s => s.trim().replace(/\s+/gu, ' ');
+    const blank = v => v === null || v.trim() === '';
     const haystack = squash(post);
     const errors = [];
-    if (issue.error_text !== null && !haystack.includes(squash(issue.error_text))) errors.push('error_text 不是原文中的文字');
-    if (issue.framework_version !== null && !haystack.includes(squash(issue.framework_version))) errors.push('framework_version 在原文中找不到');
-    const missing = ['framework_version', 'environment', 'error_text'].some(k => issue[k] === null);
+    if (!blank(issue.error_text) && !haystack.includes(squash(issue.error_text))) errors.push('error_text 不是原文中的文字');
+    if (!blank(issue.framework_version) && !haystack.includes(squash(issue.framework_version))) errors.push('framework_version 在原文中找不到');
+    const missing = ['framework_version', 'environment', 'error_text'].some(k => blank(issue[k]));
     if (missing && issue.needs_more_info === false) errors.push('关键信息缺失时 needs_more_info 必须为 true');
     return errors;
 }

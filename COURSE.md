@@ -53,7 +53,7 @@
 | 为什么需要 Schema；strict 模式对 Schema 的要求 | `app/Support/InstallIssueSchema.php::jsonSchema()`、`ch04-structured-output/install_issue.schema.json` | `tests/Unit/Ch04/InstallIssueSchemaTest.php` |
 | 发出带 Schema 的请求 | `app/Services/InstallIssueExtractor.php` | `tests/Feature/Ch04/InstallIssueTest.php` |
 | 格式检查 | `InstallIssueSchema::decode()`、`app/Exceptions/StructuredOutputException.php` | 同上两个 |
-| 业务检查 | `InstallIssueSchema::businessErrors()` | 同上两个 |
+| 业务检查（可空字段返回 `""` 时按缺失处理，和 `null` 相同） | `InstallIssueSchema::businessErrors()` | 同上两个 |
 | 拒答与截断 | `app/Support/ResponseText.php`（复用 2-3） | `InstallIssueTest` |
 | 接入应用 | `app/Http/Controllers/InstallIssueController.php`、`routes/web.php` | `InstallIssueTest` |
 | 其他语言 | `ch04-structured-output/python/extract.py`、`ch04-structured-output/node/extract.mjs` | 各自目录下的测试 |

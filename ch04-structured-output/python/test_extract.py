@@ -55,6 +55,11 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(ex.business_errors(VALID | {"environment": None}, POST), ["关键信息缺失时 needs_more_info 必须为 true"])
         self.assertEqual(ex.business_errors(VALID | {"environment": None, "needs_more_info": True}, POST), [])
 
+    def test_empty_strings_count_as_missing(self):
+        empty = VALID | {"framework_version": "", "environment": "  ", "error_text": ""}
+        self.assertEqual(ex.business_errors(empty, POST), ["关键信息缺失时 needs_more_info 必须为 true"])
+        self.assertEqual(ex.business_errors(empty | {"needs_more_info": True}, POST), [])
+
     def test_refusal_and_truncation_are_not_parsed(self):
         refusal = {"status": "completed", "output": [{"type": "message", "content": [{"type": "refusal", "refusal": "无法协助"}]}]}
         truncated = {"status": "incomplete", "output": [{"type": "message", "content": [{"type": "output_text", "text": '{"cat'}]}]}
