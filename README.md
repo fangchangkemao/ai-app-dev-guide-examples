@@ -1,6 +1,6 @@
 # ai-app-dev-guide-examples
 
-LearnKu 课程[《工程师 AI 应用开发指南》](https://learnku.com/courses/ai-app-dev-guide-for-engineers)的示例代码。
+LearnKu 课程[《工程师 AI 应用开发指南》](https://learnku.com/courses/ai-app-dev-guide-for-engineers)的示例代码。仓库地址：<https://github.com/fangchangkemao/ai-app-dev-guide-examples>
 
 - 主线是一个 Laravel 13 应用（`laravel/`），必要的地方有 Python、Node.js 对照。
 - 所有测试都用假的上游响应（Laravel 用 `Http::fake()`），**不需要 API Key，也不会发出请求**。
@@ -62,7 +62,7 @@ Python / Node 脚本读同名环境变量，见各章 README。
 
 ## 密钥
 
-不要把任何密钥提交到仓库。`.env` 已被忽略；CI 里有 gitleaks 扫描，本地可以跑 `make scan`。
+不要把任何密钥提交到仓库。`.env` 已被忽略。CI 不做密钥扫描，提交前在本地跑 `make scan`（需要安装 gitleaks，规则见 `.gitleaks.toml`）。
 
 ## 许可
 

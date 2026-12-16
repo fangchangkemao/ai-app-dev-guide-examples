@@ -136,7 +136,7 @@ node ch02-model-api/node/summary.mjs
 
 **A4. 2-3、2-4「完整配套代码」的出处**
 
-原文：「完整代码在本文末尾『完整配套代码』一节，需要按标注路径合并到现有项目，不是完整的 Laravel 安装包。」现在有了可以直接运行的仓库，应补上仓库地址，并说明仓库里是完整应用、带测试。文末的完整代码可以保留，但以后以仓库为准（仓库发布后再改，目前还没有公开地址）。
+原文：「完整代码在本文末尾『完整配套代码』一节，需要按标注路径合并到现有项目，不是完整的 Laravel 安装包。」现在有了可以直接运行的仓库，应补上仓库地址，并说明仓库里是完整应用、带测试。文末的完整代码可以保留，但以后以仓库为准。仓库地址：<https://github.com/fangchangkemao/ai-app-dev-guide-examples>
 
 ### B. 已决定（2026-12-16），仓库已改，文章待改
 
@@ -246,7 +246,7 @@ node ch02-model-api/node/summary.mjs
 | 3-4 | 「先在程序里根据帖子和回复的作者 ID 识别楼主，按时间排列可见的补充」 | 仓库 `app/Support/ThreadMaterial.php`；本节练习（仅版主可见）是其中一个测试；选出的材料编码后就是 B4 的 JSON，也有测试 |
 | 3-5 | 「把模板接回应用」 | 仓库 `app/Services/ThreadSummary.php`：版本进日志、缓存键包含材料内容、没通过 `fitsCard()` 时回退 |
 | 3-6 | 测试集表格之后 | 仓库 `ch03-prompt-engineering/testset.json` 与 `PromptTestSetTest.php`（只含不请求模型的两步） |
-| 全部 18 篇 | 文首或文末 | 仓库地址（发布后） |
+| 全部 18 篇 | 文首或文末 | 仓库地址 <https://github.com/fangchangkemao/ai-app-dev-guide-examples> |
 
 ### 核对过、不需要改的
 
