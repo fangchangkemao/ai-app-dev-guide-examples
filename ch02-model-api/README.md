@@ -14,7 +14,7 @@ Laravel 代码在 `../laravel/`，文章里展示的片段在 `snippets/`（文�
 
 ## Python / Node
 
-`python/summary.py` 和 `node/summary.mjs` 与 2-3 文末的代码逐字一致，配置环境变量后直接运行会发出真实调用：
+`python/summary.py` 和 `node/summary.mjs` 来自 2-3 文末的代码，instructions 已改成与 PHP 版相同的一句（文章待同步，见 COURSE.md 的 B3）。配置环境变量后直接运行会发出真实调用：
 
 ```bash
 python3 python/summary.py
