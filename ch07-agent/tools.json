@@ -1,0 +1,45 @@
+[
+    {
+        "type": "function",
+        "name": "lookup_course_purchase",
+        "description": "查询当前登录用户是否购买了指定课程。只能查询当前用户自己的购买记录。",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "course_slug": {
+                    "type": "string",
+                    "description": "课程标识，例如 ai-app-dev-guide-for-engineers"
+                }
+            },
+            "required": [
+                "course_slug"
+            ],
+            "additionalProperties": false
+        },
+        "strict": true
+    },
+    {
+        "type": "function",
+        "name": "create_refund_request",
+        "description": "为当前登录用户提交指定课程的退款申请。会写入数据，执行前需要用户本人确认。",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "course_slug": {
+                    "type": "string",
+                    "description": "课程标识，例如 ai-app-dev-guide-for-engineers"
+                },
+                "reason": {
+                    "type": "string",
+                    "description": "用户说明的退款原因，照用户的原话概括，不超过 200 字"
+                }
+            },
+            "required": [
+                "course_slug",
+                "reason"
+            ],
+            "additionalProperties": false
+        },
+        "strict": true
+    }
+]

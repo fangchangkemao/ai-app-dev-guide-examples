@@ -1,0 +1,11 @@
+[
+    {"question": "PHP 版本需要多少？要启用哪些扩展？", "audiences": ["public"], "expect": {"document": "install-guide.md", "heading": "安装指南 > 环境要求"}, "should_find": true},
+    {"question": "迁移报错 could not find driver 怎么办", "audiences": ["public"], "expect": {"document": "install-guide.md", "heading": "安装指南 > 数据库"}, "should_find": true},
+    {"question": "队列任务失败后会从头开始吗", "audiences": ["public"], "expect": {"document": "install-guide.md", "heading": "安装指南 > 队列"}, "should_find": true},
+    {"question": "购买后多少天内可以申请退款", "audiences": ["public"], "expect": {"document": "course-faq.md", "heading": "课程常见问题 > 退款"}, "should_find": true},
+    {"question": "电子发票会发送到哪里", "audiences": ["public"], "expect": {"document": "course-faq.md", "heading": "课程常见问题 > 发票"}, "should_find": true},
+    {"question": "后续更新的章节需要再次付费吗", "audiences": ["public"], "expect": {"document": "course-faq.md", "heading": "课程常见问题 > 更新"}, "should_find": true},
+    {"question": "广告帖和引战帖怎么处理", "audiences": ["public", "moderators"], "expect": {"document": "moderator-handbook.md", "heading": "版主手册 > 违规帖处理"}, "should_find": true},
+    {"question": "广告帖和引战帖怎么处理", "audiences": ["public"], "expect": {"document": "moderator-handbook.md", "heading": "版主手册 > 违规帖处理"}, "should_find": false},
+    {"question": "版主审核退款申请时核对什么", "audiences": ["public"], "expect": {"document": "moderator-handbook.md", "heading": "版主手册 > 退款审核"}, "should_find": false}
+]

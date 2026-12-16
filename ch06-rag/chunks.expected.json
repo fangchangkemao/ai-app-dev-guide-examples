@@ -1,0 +1,54 @@
+{
+    "document": "docs/install-guide.md",
+    "max_chars": 60,
+    "chunks": [
+        {
+            "heading": "安装指南",
+            "start_line": 8,
+            "end_line": 8,
+            "text": "示例应用是一个 Laravel 项目，下面是本地跑起来需要的几步。"
+        },
+        {
+            "heading": "安装指南 > 环境要求",
+            "start_line": 12,
+            "end_line": 12,
+            "text": "PHP 版本需要 8.4 或 8.5，并启用 mbstring、curl、pdo_sqlite 扩展。"
+        },
+        {
+            "heading": "安装指南 > 环境要求",
+            "start_line": 14,
+            "end_line": 14,
+            "text": "Composer 用 2.x。Node.js 只在运行 Node 对照示例时需要，版本 22 以上。"
+        },
+        {
+            "heading": "安装指南 > 数据库",
+            "start_line": 18,
+            "end_line": 18,
+            "text": "默认使用 SQLite，不需要另外安装数据库服务。"
+        },
+        {
+            "heading": "安装指南 > 数据库",
+            "start_line": 20,
+            "end_line": 23,
+            "text": "```bash\n# 这一行以井号开头，但它在代码块里，不是标题\nphp artisan migrate\n```"
+        },
+        {
+            "heading": "安装指南 > 数据库",
+            "start_line": 25,
+            "end_line": 25,
+            "text": "迁移报错 `could not find driver` 时，说明 pdo_sqlite 扩展没有启用。"
+        },
+        {
+            "heading": "安装指南 > 队列",
+            "start_line": 29,
+            "end_line": 29,
+            "text": "Agent 示例把长任务放进队列。本地可以把 QUEUE_CONNECTION 设为 database，再运行 `php artisan queue:work`。"
+        },
+        {
+            "heading": "安装指南 > 队列",
+            "start_line": 31,
+            "end_line": 31,
+            "text": "队列任务失败后会重试；任务从上一步保存的状态继续，不会从头开始。"
+        }
+    ]
+}

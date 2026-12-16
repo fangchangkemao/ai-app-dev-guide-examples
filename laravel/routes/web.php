@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AgentRunController;
 use App\Http\Controllers\CourseAssistantController;
 use App\Http\Controllers\InstallIssueController;
+use App\Http\Controllers\KbAnswerController;
 use App\Http\Controllers\PostSummaryController;
 use App\Http\Controllers\StreamSummaryController;
 use App\Models\User;
@@ -56,4 +58,27 @@ Route::middleware(['auth', 'throttle:10,1'])->group(function () {
 Route::middleware(['auth', 'throttle:10,1'])->group(function () {
     Route::post('/ai/install-issue', InstallIssueController::class);
     Route::post('/ai/assistant', CourseAssistantController::class);
+});
+
+/*
+|--------------------------------------------------------------------------
+| 第 6 章 RAG
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'throttle:10,1'])->group(function () {
+    Route::post('/ai/kb/answer', KbAnswerController::class);
+});
+
+/*
+|--------------------------------------------------------------------------
+| 第 7 章 AI Agent
+|--------------------------------------------------------------------------
+| 发起和确认会触发模型调用，计入限流；查看进度不计。
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/ai/agent/runs/{run}', [AgentRunController::class, 'show']);
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/ai/agent/runs', [AgentRunController::class, 'store']);
+        Route::post('/ai/agent/runs/{run}/confirm', [AgentRunController::class, 'confirm']);
+    });
 });

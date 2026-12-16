@@ -20,6 +20,10 @@ class SnippetsMatchSourceTest extends TestCase
             '2-4 路由' => ['ch02-model-api/snippets/2-4.routes.example.php', 'routes/web.php'],
             '2-5 重试' => ['ch02-model-api/snippets/2-5.retry.snippet.php', 'app/Services/RetryingPostSummary.php'],
             '3-2 fitsCard' => ['ch03-prompt-engineering/snippets/3-2.fitsCard.snippet.php', 'app/Prompts/helpers.php'],
+            '6 检索' => ['ch06-rag/snippets/6.retrieve.snippet.php', 'app/Rag/KbRetriever.php'],
+            '6 引用检查' => ['ch06-rag/snippets/6.citations.snippet.php', 'app/Rag/Citations.php'],
+            '7 推进循环' => ['ch07-agent/snippets/7.advance.snippet.php', 'app/Agent/AgentRunner.php'],
+            '7 等待确认' => ['ch07-agent/snippets/7.wait-for-confirmation.snippet.php', 'app/Agent/AgentRunner.php'],
             '3-5 buildSummaryPrompt' => ['ch03-prompt-engineering/snippets/3-5.buildSummaryPrompt.snippet.php', 'app/Prompts/helpers.php'],
         ];
     }

@@ -1,0 +1,112 @@
+{
+    "description": "购买已超过 7 天，模型仍然请求提交退款：预检直接把原因交还模型，不去打扰人。",
+    "user_id": 1,
+    "today": "2026-12-10",
+    "purchases": [
+        {
+            "user_id": 1,
+            "course_slug": "ai-app-dev-guide-for-engineers",
+            "purchased_at": "2026-11-10"
+        }
+    ],
+    "limits": {
+        "max_steps": 6,
+        "max_cost_usd": 0.05
+    },
+    "price_per_million": {
+        "input": 1.0,
+        "cached_input": 0.1,
+        "output": 4.0
+    },
+    "message": "我上个月买了 ai-app-dev-guide-for-engineers，想退款。",
+    "confirmations": [],
+    "responses": [
+        {
+            "id": "resp_1",
+            "status": "completed",
+            "usage": {
+                "input_tokens": 1000,
+                "input_tokens_details": {
+                    "cached_tokens": 0
+                },
+                "output_tokens": 100
+            },
+            "output": [
+                {
+                    "type": "reasoning",
+                    "id": "rs_1",
+                    "encrypted_content": "opaque"
+                },
+                {
+                    "type": "function_call",
+                    "id": "fc_1",
+                    "call_id": "call_1",
+                    "name": "lookup_course_purchase",
+                    "arguments": "{\"course_slug\": \"ai-app-dev-guide-for-engineers\"}"
+                }
+            ]
+        },
+        {
+            "id": "resp_2",
+            "status": "completed",
+            "usage": {
+                "input_tokens": 1000,
+                "input_tokens_details": {
+                    "cached_tokens": 0
+                },
+                "output_tokens": 100
+            },
+            "output": [
+                {
+                    "type": "reasoning",
+                    "id": "rs_2",
+                    "encrypted_content": "opaque"
+                },
+                {
+                    "type": "function_call",
+                    "id": "fc_2",
+                    "call_id": "call_2",
+                    "name": "create_refund_request",
+                    "arguments": "{\"course_slug\": \"ai-app-dev-guide-for-engineers\", \"reason\": \"买重了\"}"
+                }
+            ]
+        },
+        {
+            "id": "resp_3",
+            "status": "completed",
+            "usage": {
+                "input_tokens": 1000,
+                "input_tokens_details": {
+                    "cached_tokens": 0
+                },
+                "output_tokens": 100
+            },
+            "output": [
+                {
+                    "type": "message",
+                    "role": "assistant",
+                    "content": [
+                        {
+                            "type": "output_text",
+                            "text": "购买已超过 7 天，无法申请退款。"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "expect": {
+        "status": "completed",
+        "stop_reason": null,
+        "model_calls": 3,
+        "refund_requests": 0,
+        "answer": "购买已超过 7 天，无法申请退款。",
+        "events": [
+            "model",
+            "tool:lookup_course_purchase",
+            "model",
+            "tool:create_refund_request",
+            "model"
+        ]
+    }
+}

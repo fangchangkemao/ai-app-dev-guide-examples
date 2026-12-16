@@ -1,0 +1,143 @@
+{
+    "description": "模型一直换着课程查询、不收尾：到模型调用次数上限停下。",
+    "user_id": 1,
+    "today": "2026-12-10",
+    "purchases": [
+        {
+            "user_id": 1,
+            "course_slug": "ai-app-dev-guide-for-engineers",
+            "purchased_at": "2026-12-07"
+        }
+    ],
+    "limits": {
+        "max_steps": 4,
+        "max_cost_usd": 0.05
+    },
+    "price_per_million": {
+        "input": 1.0,
+        "cached_input": 0.1,
+        "output": 4.0
+    },
+    "message": "我 3 天前买了 ai-app-dev-guide-for-engineers，买重了，想退款。",
+    "confirmations": [],
+    "responses": [
+        {
+            "id": "resp_1",
+            "status": "completed",
+            "usage": {
+                "input_tokens": 1000,
+                "input_tokens_details": {
+                    "cached_tokens": 0
+                },
+                "output_tokens": 100
+            },
+            "output": [
+                {
+                    "type": "reasoning",
+                    "id": "rs_1",
+                    "encrypted_content": "opaque"
+                },
+                {
+                    "type": "function_call",
+                    "id": "fc_1",
+                    "call_id": "call_1",
+                    "name": "lookup_course_purchase",
+                    "arguments": "{\"course_slug\": \"course-1\"}"
+                }
+            ]
+        },
+        {
+            "id": "resp_2",
+            "status": "completed",
+            "usage": {
+                "input_tokens": 1000,
+                "input_tokens_details": {
+                    "cached_tokens": 0
+                },
+                "output_tokens": 100
+            },
+            "output": [
+                {
+                    "type": "reasoning",
+                    "id": "rs_2",
+                    "encrypted_content": "opaque"
+                },
+                {
+                    "type": "function_call",
+                    "id": "fc_2",
+                    "call_id": "call_2",
+                    "name": "lookup_course_purchase",
+                    "arguments": "{\"course_slug\": \"course-2\"}"
+                }
+            ]
+        },
+        {
+            "id": "resp_3",
+            "status": "completed",
+            "usage": {
+                "input_tokens": 1000,
+                "input_tokens_details": {
+                    "cached_tokens": 0
+                },
+                "output_tokens": 100
+            },
+            "output": [
+                {
+                    "type": "reasoning",
+                    "id": "rs_3",
+                    "encrypted_content": "opaque"
+                },
+                {
+                    "type": "function_call",
+                    "id": "fc_3",
+                    "call_id": "call_3",
+                    "name": "lookup_course_purchase",
+                    "arguments": "{\"course_slug\": \"course-3\"}"
+                }
+            ]
+        },
+        {
+            "id": "resp_4",
+            "status": "completed",
+            "usage": {
+                "input_tokens": 1000,
+                "input_tokens_details": {
+                    "cached_tokens": 0
+                },
+                "output_tokens": 100
+            },
+            "output": [
+                {
+                    "type": "reasoning",
+                    "id": "rs_4",
+                    "encrypted_content": "opaque"
+                },
+                {
+                    "type": "function_call",
+                    "id": "fc_4",
+                    "call_id": "call_4",
+                    "name": "lookup_course_purchase",
+                    "arguments": "{\"course_slug\": \"course-4\"}"
+                }
+            ]
+        }
+    ],
+    "expect": {
+        "status": "stopped",
+        "stop_reason": "max_steps",
+        "model_calls": 4,
+        "refund_requests": 0,
+        "answer": null,
+        "events": [
+            "model",
+            "tool:lookup_course_purchase",
+            "model",
+            "tool:lookup_course_purchase",
+            "model",
+            "tool:lookup_course_purchase",
+            "model",
+            "tool:lookup_course_purchase",
+            "stop:max_steps"
+        ]
+    }
+}

@@ -69,12 +69,41 @@
 | 示例业务表 | `app/Models/CoursePurchase.php`、`database/migrations/2026_12_16_000000_create_course_purchases_table.php` | 同上 |
 | 其他语言 | `ch05-tool-calling/python/assistant.py`、`ch05-tool-calling/node/assistant.mjs` | 各自目录下的测试 |
 
-## 第 6～11 章（只有计划）
+## 第 6 章 RAG（文章未发布）
+
+| 建议对应的内容 | 代码 | 测试 |
+|---|---|---|
+| 文档切分：按标题和长度，保留来源位置 | `app/Rag/MarkdownChunker.php`、`ch06-rag/chunks.expected.json`、示例文档 `ch06-rag/docs/` | `tests/Unit/Ch06/MarkdownChunkerTest.php` |
+| 向量化 | `app/Services/OpenAiEmbeddings.php` | `tests/Feature/Ch06/KbIndexAndRetrievalTest.php` |
+| 入库 | `app/Rag/KbIndexer.php`、`app/Models/KbChunk.php`、`app/Console/Commands/KbIndex.php`、迁移 `2026_12_17_000000_create_kb_chunks_table.php` | 同上 |
+| 相似度检索；换 pgvector 的做法 | `app/Rag/Vector.php`、`app/Rag/KbRetriever.php`；节选 `ch06-rag/snippets/6.retrieve.snippet.php`；`ch06-rag/README.md`「换成 pgvector」 | 同上、`tests/Unit/Ch06/VectorAndCitationsTest.php` |
+| 按受众权限过滤（接 3-4） | `KbRetriever::audiencesFor()`、`search()` | `test_chunks_the_asker_may_not_see_never_enter_the_ranking`、`KbAnswerTest::test_moderator_only_material_is_never_sent_for_an_ordinary_member` |
+| 组装上下文与预算（接 1-2） | `app/Rag/ContextAssembler.php`、`app/Rag/TokenCounter.php`、`app/Rag/ByteUpperBoundTokenCounter.php` | `KbAnswerTest::test_material_is_trimmed_to_the_context_budget` |
+| 带引用的回答与引用检查 | `app/Services/KbAnswerer.php`、`app/Rag/Citations.php`；节选 `ch06-rag/snippets/6.citations.snippet.php` | `tests/Feature/Ch06/KbAnswerTest.php`、`VectorAndCitationsTest.php` |
+| 检索评估 | `app/Rag/RetrievalEval.php`、`ch06-rag/evalset.json` | `test_retrieval_hit_rate_on_the_small_eval_set` |
+| 接入应用 | `app/Http/Controllers/KbAnswerController.php`、`routes/web.php` | `KbAnswerTest.php` |
+| 其他语言 | `ch06-rag/python/rag.py`、`ch06-rag/node/rag.mjs` | 各自目录下的测试 |
+
+## 第 7 章 AI Agent（文章未发布）
+
+| 建议对应的内容 | 代码 | 测试 |
+|---|---|---|
+| 从工具循环到 Agent：推进循环 | `app/Agent/AgentRunner.php`；节选 `ch07-agent/snippets/7.advance.snippet.php` | `tests/Feature/Ch07/AgentRunnerTest.php` |
+| 步数与费用上限、停止条件（费用公式接 2-6） | `AgentRunner::advance()`、`cost()`；`config/services.php` 的 `agent` | `AgentRunnerTest` 的 `test_stops_*`、`test_cached_input_is_priced_separately` |
+| 每步记录 | `app/Models/AgentStep.php`、`AgentRun::events()` | `test_every_step_is_recorded` |
+| 工具分级与人工确认 | `app/Agent/RequiresConfirmation.php`、`app/Tools/CreateRefundRequest.php`、`app/Tools/ToolRegistry.php` 的 `parse()`、`AgentRunner::confirm()`；节选 `ch07-agent/snippets/7.wait-for-confirmation.snippet.php` | `AgentRunnerTest` |
+| 状态持久化与恢复（队列任务） | `app/Models/AgentRun.php`、`app/Jobs/AdvanceAgentRun.php`、迁移 `2026_12_17_000001_create_agent_tables.php` | `test_a_failed_step_is_retried_from_the_saved_state`、`test_resumes_when_interrupted_between_the_model_reply_and_the_tool` |
+| 固定流程与 Agent 同题对照 | `app/Services/RefundWorkflow.php`、`app/Support/RefundPolicy.php`；对照表在 `ch07-agent/README.md` | `tests/Feature/Ch07/AgentHttpAndWorkflowTest.php` |
+| 轨迹回放测试 | `ch07-agent/trajectories/*.json` | `tests/Feature/Ch07/TrajectoryReplayTest.php` |
+| 接入应用 | `app/Http/Controllers/AgentRunController.php`、`routes/web.php` | `AgentHttpAndWorkflowTest.php` |
+| 其他语言 | `ch07-agent/python/agent.py`、`ch07-agent/node/agent.mjs` | 各自目录下的测试 |
+
+第 7 章为了区分「只检查」和「执行」，给第 5 章的 `ToolRegistry` 加了 `get()`、`parse()` 两个方法，`run()` 的行为不变。第 5 章文章如果贴 `ToolRegistry` 全文，以仓库现状为准。
+
+## 第 8～11 章（只有计划）
 
 | 章 | 目录 | 计划 |
 |---|---|---|
-| 6 RAG | `ch06-rag/` | 见目录 README |
-| 7 AI Agent | `ch07-agent/` | 见目录 README |
 | 8 AI Coding | `ch08-ai-coding/` | 见目录 README |
 | 9 生产环境 | `ch09-production/` | 见目录 README |
 | 10 实战项目 | `ch10-capstone/` | 见目录 README |
