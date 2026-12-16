@@ -6,10 +6,13 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
  * 2-3「第一个 AI API 应用」：POST /ai/summary。
+ * 控制器自 2-5 起注入 RetryingPostSummary，所以短暂失败会重试，最终失败仍是统一的 502。
  * 全部用 Http::fake()，不需要 Key，也不会发出真实请求。
  */
 class PostSummaryTest extends TestCase
@@ -22,6 +25,7 @@ class PostSummaryTest extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
+        Sleep::fake(); // 不真的等待退避时间
         config(['services.openai.key' => 'test-key', 'services.openai.model' => 'test-model']);
     }
 
@@ -72,7 +76,54 @@ class PostSummaryTest extends TestCase
             ->assertStatus(502)
             ->assertExactJson(['error' => '摘要暂时无法生成，请稍后重试。']);
 
-        Http::assertSentCount(1); // 2-3 不自动重试
+        Http::assertSentCount(3); // 2-5：临时的服务端错误最多尝试 3 次，仍失败才返回错误
+    }
+
+    public function test_short_rate_limit_is_retried_and_the_user_gets_the_summary(): void
+    {
+        Http::fake(['api.openai.com/*' => Http::sequence()
+            ->push(['error' => ['code' => 'rate_limit_exceeded']], 429)
+            ->push($this->completed('重试后成功'))]);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson('/ai/summary', ['post' => self::POST])
+            ->assertOk()
+            ->assertExactJson(['text' => '重试后成功']);
+
+        Http::assertSentCount(2);
+    }
+
+    public static function errorsThatWaitingCannotFix(): array
+    {
+        return [
+            '额度不足' => [429, ['error' => ['code' => 'insufficient_quota']]],
+            '请求有误' => [400, []],
+            '密钥无效' => [401, []],
+        ];
+    }
+
+    #[DataProvider('errorsThatWaitingCannotFix')]
+    public function test_errors_that_waiting_cannot_fix_fail_at_once_with_the_same_502(int $status, array $body): void
+    {
+        Http::fake(['api.openai.com/*' => Http::response($body, $status)]);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson('/ai/summary', ['post' => self::POST])
+            ->assertStatus(502)
+            ->assertExactJson(['error' => '摘要暂时无法生成，请稍后重试。']);
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_connection_failure_is_not_retried_and_returns_502(): void
+    {
+        Http::fake(['api.openai.com/*' => Http::failedConnection()]);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson('/ai/summary', ['post' => self::POST])
+            ->assertStatus(502);
+
+        Http::assertSentCount(1);
     }
 
     public function test_incomplete_response_is_not_reported_as_success(): void

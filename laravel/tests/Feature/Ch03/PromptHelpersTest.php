@@ -85,4 +85,12 @@ class PromptHelpersTest extends TestCase
 
         $this->assertSame(['body' => $body, 'updates' => []], $data);
     }
+
+    public function test_article_3_4_material_is_exactly_what_the_template_sends(): void
+    {
+        $expected = trim(file_get_contents(base_path('../ch03-prompt-engineering/snippets/3-4.material.example.json')));
+        $prompt = buildSummaryPrompt('订单支付成功，后台却一直显示待支付。', ['清缓存没用。查到回调地址写错了，改完后新订单正常，旧订单还没处理。']);
+
+        $this->assertSame($expected, $prompt['input']);
+    }
 }

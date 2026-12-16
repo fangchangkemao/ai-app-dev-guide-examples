@@ -13,7 +13,8 @@ use RuntimeException;
  *
  * 文章只给出 Http::...->retry(...)->post(...) 这一段（原文见 ch02-model-api/snippets/2-5.retry.snippet.php），
  * 没有给出类。本仓库把它包成一个服务，$key 和 $payload 的准备方式沿用 2-3 的 PostSummary，
- * 以便用 Http::fake() 测试重试条件。retry() 的三个参数与原文一致。
+ * 返回值的形状也与 PostSummary::summarize() 相同，PostSummaryController 注入的就是这个类。
+ * retry() 的三个参数与原文一致。elapsed_ms 包含重试之间的等待。
  */
 final class RetryingPostSummary
 {
@@ -21,8 +22,9 @@ final class RetryingPostSummary
     {
     }
 
-    public function summarize(string $post): string
+    public function summarize(string $post): array
     {
+        $started = microtime(true);
         $key = $this->summary->key();
         $payload = $this->summary->payload($post);
 
@@ -53,6 +55,13 @@ final class RetryingPostSummary
             throw new RuntimeException('上游响应不是 JSON 对象');
         }
 
-        return ResponseText::extract($data);
+        return [
+            'text' => ResponseText::extract($data),
+            'response_id' => $data['id'] ?? null,
+            'model' => $data['model'] ?? null,
+            'usage' => $data['usage'] ?? null,
+            'request_id' => $response->header('x-request-id'),
+            'elapsed_ms' => (int) round((microtime(true) - $started) * 1000),
+        ];
     }
 }

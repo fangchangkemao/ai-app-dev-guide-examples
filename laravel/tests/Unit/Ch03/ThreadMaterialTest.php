@@ -54,4 +54,14 @@ class ThreadMaterialTest extends TestCase
 
         $this->assertSame(['先', '后'], ThreadMaterial::forPublicProgressSummary(self::POST, $replies)['updates']);
     }
+
+    public function test_selected_material_encodes_to_the_json_shown_in_the_article(): void
+    {
+        // 3-4 的材料与 3-5 用同一种 JSON 形式：ch03-prompt-engineering/snippets/3-4.material.example.json
+        $material = ThreadMaterial::forPublicProgressSummary(self::POST, $this->replies());
+        $json = json_encode(['body' => $material['body'], 'updates' => $material['updates']], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $file = dirname(__DIR__, 4).'/ch03-prompt-engineering/snippets/3-4.material.example.json';
+
+        $this->assertSame(trim(file_get_contents($file)), $json);
+    }
 }

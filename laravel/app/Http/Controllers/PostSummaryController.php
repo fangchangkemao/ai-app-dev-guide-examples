@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PostSummary;
+use App\Services\RetryingPostSummary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 final class PostSummaryController extends Controller
 {
-    public function __invoke(Request $request, PostSummary $summary)
+    public function __invoke(Request $request, RetryingPostSummary $summary)
     {
         $validated = $request->validate(['post' => ['required', 'string', 'max:10000']]);
 

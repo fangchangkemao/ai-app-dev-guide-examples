@@ -33,7 +33,7 @@ class RetryingPostSummaryTest extends TestCase
             ->push(['error' => ['code' => 'rate_limit_exceeded']], 429)
             ->push($this->ok('第二次成功'))]);
 
-        $this->assertSame('第二次成功', app(RetryingPostSummary::class)->summarize('帖子'));
+        $this->assertSame('第二次成功', app(RetryingPostSummary::class)->summarize('帖子')['text']);
         Http::assertSentCount(2);
     }
 
