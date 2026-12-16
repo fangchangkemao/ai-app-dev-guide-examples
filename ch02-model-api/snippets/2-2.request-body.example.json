@@ -1,0 +1,7 @@
+{
+  "model": "账户可用的模型标识",
+  "instructions": "把帖子概括为三个中文要点，不补充原文没有的事实。",
+  "input": "这里是待处理的帖子正文",
+  "max_output_tokens": 2048,
+  "store": false
+}

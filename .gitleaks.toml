@@ -1,0 +1,13 @@
+# 在 gitleaks 默认规则之上，补充本仓库不应出现的内容。
+[extend]
+useDefault = true
+
+[[rules]]
+id = "openai-style-key"
+description = "形如 sk-... 的模型服务密钥"
+regex = '''\bsk-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "filled-openai-env"
+description = "OPENAI_API_KEY 被填了值（占位说明文字除外）"
+regex = '''OPENAI_API_KEY=[A-Za-z0-9_-]{8,}'''

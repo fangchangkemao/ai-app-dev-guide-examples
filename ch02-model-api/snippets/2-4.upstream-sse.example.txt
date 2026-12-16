@@ -1,0 +1,6 @@
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","delta":"需要核对"}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","delta":"环境变量。"}
+

@@ -1,0 +1,21 @@
+[
+    {
+        "type": "function",
+        "name": "lookup_course_purchase",
+        "description": "查询当前登录用户是否购买了指定课程。只能查询当前用户自己的购买记录。",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "course_slug": {
+                    "type": "string",
+                    "description": "课程标识，例如 ai-app-dev-guide-for-engineers"
+                }
+            },
+            "required": [
+                "course_slug"
+            ],
+            "additionalProperties": false
+        },
+        "strict": true
+    }
+]

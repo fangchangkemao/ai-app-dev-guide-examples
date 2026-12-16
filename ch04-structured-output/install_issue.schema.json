@@ -1,0 +1,54 @@
+{
+    "type": "object",
+    "properties": {
+        "category": {
+            "type": "string",
+            "enum": [
+                "installation",
+                "database",
+                "queue",
+                "deployment",
+                "other"
+            ]
+        },
+        "framework_version": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "原文写明的框架版本；没写就是 null"
+        },
+        "environment": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "原文写明的运行环境；没写就是 null"
+        },
+        "error_text": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "从原文逐字摘出的报错文本；没有就是 null"
+        },
+        "repro_steps": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "needs_more_info": {
+            "type": "boolean"
+        }
+    },
+    "required": [
+        "category",
+        "framework_version",
+        "environment",
+        "error_text",
+        "repro_steps",
+        "needs_more_info"
+    ],
+    "additionalProperties": false
+}
