@@ -1,5 +1,9 @@
 <?php
 
+use App\Capstone\ChatController;
+use App\Capstone\ErrorExplainController;
+use App\Capstone\FeedbackController;
+use App\Capstone\OrderAssistantController;
 use App\Http\Controllers\AgentRunController;
 use App\Http\Controllers\AiAuditController;
 use App\Http\Controllers\CourseAssistantController;
@@ -101,4 +105,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/ai/summary-tasks/{task}', [SummaryTaskController::class, 'show']);
     Route::post('/ai/summary-tasks', [SummaryTaskController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/ai/audit', AiAuditController::class);
+});
+
+/*
+|--------------------------------------------------------------------------
+| 第 10 章 实战项目
+|--------------------------------------------------------------------------
+| 会请求模型的接口计入限流；页面、建对话、看对话不计。
+*/
+Route::middleware('auth')->group(function () {
+    Route::view('/ai/kb', 'kb');                                   // 10-5
+    Route::post('/ai/chats', [ChatController::class, 'store']);    // 10-2
+    Route::get('/ai/chats/{chat}', [ChatController::class, 'show']);
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/ai/explain-error', ErrorExplainController::class);          // 10-1
+        Route::post('/ai/chats/{chat}/messages', [ChatController::class, 'send']); // 10-2
+        Route::post('/ai/feedback/analyze', FeedbackController::class);           // 10-3
+        Route::post('/ai/orders/ask', OrderAssistantController::class);           // 10-4
+    });
 });

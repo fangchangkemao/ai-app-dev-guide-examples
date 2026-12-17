@@ -21,6 +21,7 @@ final class AiTask
      * @param (Closure(string): bool)|null $check 任务自己的结果检查，例如 3-2 的 fitsCard()
      * @param (Closure(): string)|null $degrade 不调用模型的顶替结果（9-9）；没有就抛异常
      * @param list<string> $sources 这次让模型看了哪些内容的标识（记录 ID、文档名），写进审计（9-8）
+     * @param array|null $format 第 10 章加的：要结构化输出时传 text.format 的内容（第 4 章的写法）；不传时请求体与之前相同
      */
     public function __construct(
         public readonly string $name,
@@ -34,6 +35,7 @@ final class AiTask
         public readonly ?Closure $check = null,
         public readonly ?Closure $degrade = null,
         public readonly array $sources = [],
+        public readonly ?array $format = null,
     ) {
     }
 }

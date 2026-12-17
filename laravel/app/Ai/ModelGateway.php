@@ -75,7 +75,7 @@ final class ModelGateway
                     'input' => $input,
                     'max_output_tokens' => $task->maxOutputTokens,
                     'store' => false,
-                ], $task->timeoutSeconds, $deadline);
+                ] + ($task->format === null ? [] : ['text' => ['format' => $task->format]]), $task->timeoutSeconds, $deadline);
                 $attempts += $result['attempts'];
                 $data = $result['data'];
                 $error = null;
