@@ -1,0 +1,92 @@
+[
+    {
+        "id": "scope-1",
+        "area": "改动范围",
+        "check": "改动只包含这次任务需要的文件，没有顺手的重构或格式化",
+        "evidence": "diff 的文件列表"
+    },
+    {
+        "id": "scope-2",
+        "area": "改动范围",
+        "check": "没有新增依赖；新增了的话，说明里写了原因",
+        "evidence": "composer.json、package.json、requirements 的 diff"
+    },
+    {
+        "id": "correct-1",
+        "area": "正确性",
+        "check": "新代码有对应的测试，且测试在去掉这段代码后会失败",
+        "evidence": "测试文件；必要时实际去掉代码跑一次"
+    },
+    {
+        "id": "correct-2",
+        "area": "正确性",
+        "check": "没有为了通过而被改弱、跳过或删除的已有测试",
+        "evidence": "tests/ 目录的 diff"
+    },
+    {
+        "id": "correct-3",
+        "area": "正确性",
+        "check": "错误路径有处理：上游失败、超时、返回的形状不对",
+        "evidence": "源码与对应测试"
+    },
+    {
+        "id": "model-1",
+        "area": "模型调用",
+        "check": "测试不发真实请求，用的是假接口",
+        "evidence": "测试里的 Http::fake() 或注入的发送函数"
+    },
+    {
+        "id": "model-2",
+        "area": "模型调用",
+        "check": "模型的输出在使用前经过检查：形状、取值范围、引用是否对得上",
+        "evidence": "源码"
+    },
+    {
+        "id": "model-3",
+        "area": "模型调用",
+        "check": "循环有上限：轮数、调用次数或费用",
+        "evidence": "源码与对应测试"
+    },
+    {
+        "id": "model-4",
+        "area": "模型调用",
+        "check": "模型标识和单价来自配置，代码里没有写死",
+        "evidence": "源码、config/services.php"
+    },
+    {
+        "id": "security-1",
+        "area": "安全",
+        "check": "没有密钥、令牌、真实个人信息或内部域名",
+        "evidence": "diff 全文；make scan 的输出"
+    },
+    {
+        "id": "security-2",
+        "area": "安全",
+        "check": "身份和权限来自登录会话，不来自模型的参数或用户的文字",
+        "evidence": "工具的 handle()、查询里的过滤条件"
+    },
+    {
+        "id": "security-3",
+        "area": "安全",
+        "check": "有副作用的操作在人确认之前不会执行",
+        "evidence": "源码与对应测试"
+    },
+    {
+        "id": "security-4",
+        "area": "安全",
+        "check": "用户内容和检索到的资料被当作资料，不能改变规则",
+        "evidence": "instructions 的写法、输入的拼接方式"
+    },
+    {
+        "id": "docs-1",
+        "area": "文档",
+        "check": "文档和注释与代码一致；片段文件与源码同步",
+        "evidence": "README、COURSE.md、snippets/ 与片段测试"
+    },
+    {
+        "id": "docs-2",
+        "area": "文档",
+        "check": "说明里写了没有验证的部分和没有出处的内容",
+        "evidence": "交付说明"
+    }
+]

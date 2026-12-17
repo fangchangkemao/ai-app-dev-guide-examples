@@ -109,24 +109,24 @@
 
 第 7 章为了区分「只检查」和「执行」，给第 5 章的 `ToolRegistry` 加了 `get()`、`parse()` 两个方法（7-4 又加了 `names()`），`run()` 的行为不变。第 5 章文章如果贴 `ToolRegistry` 全文，以仓库现状为准。
 
-## 第 8～11 章（只有计划，按文章标题重排于 2026-12-17）
+## 第 8～11 章（第 8 章有样例文件；9～11 只有计划，按文章标题重排于 2026-12-17）
 
 小节标题来自课程后台的文章目录，经转述得到，尚未公开，也没有在网站上逐条核对。每小节的具体计划在各目录 README。
 
-### 第 8 章 AI Coding（`ch08-ai-coding/`）
+### 第 8 章 AI Coding（`ch08-ai-coding/`，样例已有，文章未发布）
 
-这一章讲怎么用工具，大部分小节只写文章。仓库里只计划放三份文件。
+这一章讲怎么用工具，不是应用代码。8 篇里 3 篇有配套文件，其余 5 篇只写文字。
 
-| 小节 | 仓库里放什么 |
-|---|---|
-| 8-1 AI Coding 的几种形态 | 不放 |
-| 8-2 Coding Agent 如何理解代码库 | 不放 |
-| 8-3 Rules 与 Instructions | 项目说明文件示例 |
-| 8-4 AI 辅助开发 | 不放 |
-| 8-5 Code Review | 评审清单（与 10-8 共用） |
-| 8-6 大型项目使用方法 | 不放 |
-| 8-7 Coding Agent 权限 | 权限配置示例 |
-| 8-8 常见问题 | 不放 |
+| 小节 | 仓库里的文件 | 检查 / 只写文字的原因 |
+|---|---|---|
+| 8-1 AI Coding 的几种形态 | 无 | 只写文字：工具形态的分类，没有可运行的内容 |
+| 8-2 Coding Agent 如何理解代码库 | 无 | 只写文字：演示对象就是本仓库本身 |
+| 8-3 Rules 与 Instructions：项目规则与指令 | `ch08-ai-coding/AGENTS.example.md` | `tests/Unit/Ch08/ExamplesTest.php`：命令和路径真实存在 |
+| 8-4 AI 辅助开发 | 无 | 只写文字：讲流程，练习对象是本仓库已有的代码和测试 |
+| 8-5 Code Review：代码审查 | `ch08-ai-coding/review-checklist.md`、`review-checklist.json`（10-8 复用） | 同上：两份逐项一致 |
+| 8-6 大型项目使用方法 | 无 | 只写文字：本仓库规模不够演示 |
+| 8-7 Coding Agent 权限 | `ch08-ai-coding/permissions/claude-code.settings.example.json` | 同上：规则写法、列表不重叠、放行范围 |
+| 8-8 AI Coding 常见问题 | 无 | 只写文字 |
 
 ### 第 9 章 AI 应用工程化（`ch09-production/`，目录沿用旧名）
 
