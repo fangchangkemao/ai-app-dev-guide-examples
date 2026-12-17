@@ -9,9 +9,8 @@ use Tests\TestCase;
 /**
  * 2-4「Streaming：流式响应」。
  *
- * StreamSummaryController 按原文用 PHP cURL 直连上游，Http::fake() 拦不到，
- * 所以这里只测发出流之前的部分：登录、输入校验、配置检查，以及页面能渲染。
- * 流内的事件转换由 tests/Unit/SseDecoderTest.php 和 ResponseTextTest.php 覆盖解析部分。
+ * 这里测发出流之前的部分：登录、输入校验、配置检查，以及页面能渲染。
+ * 流内的事件转换在 tests/Feature/Ch09/StreamTransportTest.php（第 9 章把上游连接抽到 StreamTransport 接口后面之后才能测）。
  */
 class StreamSummaryTest extends TestCase
 {

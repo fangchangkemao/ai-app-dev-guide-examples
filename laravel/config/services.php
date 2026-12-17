@@ -65,6 +65,23 @@ return [
         ],
     ],
 
+    // 第 9 章 AI 应用工程化：统一调用层（App\Ai\ModelGateway）的参数
+    'ai' => [
+        // 9-3：一个模型上最多发几次请求，包括第一次
+        'max_attempts' => 3,
+        // 9-4：结果缓存保留多久（秒）
+        'cache_seconds' => 86400,
+        // 9-9：备用模型标识；留空就没有备用模型
+        'fallback_model' => env('OPENAI_FALLBACK_MODEL'),
+        // 9-5：估算费用用的单价（每百万 Token，美元），与第 7 章读同一组环境变量。
+        // 备用模型的价格与主模型不同时，这里的估算对备用模型那几次不准。
+        'price_per_million' => [
+            'input' => env('AGENT_PRICE_INPUT'),
+            'cached_input' => env('AGENT_PRICE_CACHED_INPUT'),
+            'output' => env('AGENT_PRICE_OUTPUT'),
+        ],
+    ],
+
     // 第 6 章 RAG：检索条数、最低相似度、一次回答的上下文预算（Token）。
     // 预算按所选模型和任务定，这里的数只是示例应用的取值，不是任何模型的上限。
     'rag' => [

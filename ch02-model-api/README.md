@@ -6,7 +6,7 @@ Laravel 代码在 `../laravel/`，文章里展示的片段在 `snippets/`（文�
 |---|---|---|
 | 2-2 模型 API 基础 | `snippets/2-2.request-body.example.json` | `SnippetsMatchSourceTest`（字段与真实 payload 一致） |
 | 2-3 第一个 AI API 应用 | `laravel/app/Services/PostSummary.php`、`app/Support/ResponseText.php`、`app/Http/Controllers/PostSummaryController.php`；`python/summary.py`、`node/summary.mjs` | `tests/Feature/Ch02/PostSummaryTest.php`、`tests/Unit/Ch02/ResponseTextTest.php`；`python/test_summary.py`、`node/summary.test.mjs` |
-| 2-4 Streaming | `laravel/app/Support/SseDecoder.php`、`app/Http/Controllers/StreamSummaryController.php`、`resources/views/ai-summary.blade.php` | `tests/Unit/Ch02/SseDecoderTest.php`、`tests/Feature/Ch02/StreamSummaryTest.php`（只覆盖发出流之前的部分） |
+| 2-4 Streaming | `laravel/app/Support/SseDecoder.php`、`app/Http/Controllers/StreamSummaryController.php`、`resources/views/ai-summary.blade.php` | `tests/Unit/Ch02/SseDecoderTest.php`、`tests/Feature/Ch02/StreamSummaryTest.php`（发出流之前的部分）、`tests/Feature/Ch09/StreamTransportTest.php`（流内的事件转换，用假上游；cURL 调用在第 9 章移到了 `app/Ai/CurlStreamTransport.php`，控制器与 2-4 文章里的写法不再逐字相同） |
 | 2-5 API 错误处理 | `laravel/app/Services/RetryingPostSummary.php`（`PostSummaryController` 注入的就是它） | `tests/Feature/Ch02/RetryingPostSummaryTest.php` |
 | 2-6 成本控制 | `laravel/app/Support/UsageCost.php` | `tests/Unit/Ch02/UsageCostTest.php` |
 

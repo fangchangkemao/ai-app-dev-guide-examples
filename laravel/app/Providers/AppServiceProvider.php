@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Agent\AgentRunner;
+use App\Ai\CurlStreamTransport;
+use App\Ai\StreamTransport;
 use App\Agent\Team\Coordinator;
 use App\Agent\Team\Specialist;
 use App\Rag\ByteUpperBoundTokenCounter;
@@ -26,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // 2-4 的流式上游连接：默认是原文的 cURL，测试里换成假实现
+        $this->app->bind(StreamTransport::class, CurlStreamTransport::class);
+
         // 第 5 章：模型可以请求的工具只有这里登记的几个
         $this->app->singleton(ToolRegistry::class, fn (): ToolRegistry => new ToolRegistry(
             new CoursePurchaseLookup(),

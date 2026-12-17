@@ -22,7 +22,8 @@ final class OpenAiResponses
         return $model;
     }
 
-    public function create(array $payload): array
+    /** $timeout：单次请求的读取超时（秒）。第 9 章的调用层按任务和剩余时间传入，其余调用方用默认值。 */
+    public function create(array $payload, int $timeout = 90): array
     {
         $key = config('services.openai.key');
         if (!is_string($key) || $key === '') {
@@ -32,7 +33,7 @@ final class OpenAiResponses
         $response = Http::withToken($key)
             ->acceptJson()
             ->connectTimeout(5)
-            ->timeout(90)
+            ->timeout($timeout)
             ->post('https://api.openai.com/v1/responses', $payload);
 
         $response->throw();
