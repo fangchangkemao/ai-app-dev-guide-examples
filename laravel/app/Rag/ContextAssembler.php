@@ -45,7 +45,7 @@ final class ContextAssembler
 
     public static function block(int $number, KbChunk $chunk): string
     {
-        // 标题路径通常已经以文档标题开头；片段在第一个标题之前时才退回文档标题
+        // heading 是片段所在的 Markdown 标题路径；片段在第一个标题之前时它为空，退回文档标题
         $where = $chunk->heading !== '' ? $chunk->heading : $chunk->title;
 
         return "[{$number}] {$where}\n{$chunk->content}";

@@ -26,7 +26,7 @@ final class KbIndexer
         }
 
         $chunks = MarkdownChunker::split($markdown, self::MAX_CHARS);
-        // 向量化的文本带上标题路径：片段正文里常常不出现它所属的主题词
+        // 向量化的文本带上标题路径：标题里的词不一定出现在片段正文里
         $vectors = $this->embeddings->embed(array_map(
             static fn (array $chunk): string => self::embeddingText($title, $chunk['heading'], $chunk['text']),
             $chunks,

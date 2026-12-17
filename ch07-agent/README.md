@@ -51,7 +51,7 @@
 
 ## 7-5 记忆
 
-**短期记忆**是这次运行的 `input`，每一步落库（见上表「状态持久化」）。它只会变长，最占地方的是工具结果：`History::shrinkOldToolOutputs()` 在发送前把较早的、超过 `tool_output_chars` 的工具结果换成截断版，最近 `keep_tool_outputs` 条保持原样。它不删除任何一项，`function_call` 与结果仍然成对；落库的内容不变。被截短的那几项内容变了，从那里往后的 Prompt Cache 会失效。
+**短期记忆**是这次运行的 `input`，每一步落库（见上表「状态持久化」）。它每一步都在变长：`History::shrinkOldToolOutputs()` 在发送前把较早的、超过 `tool_output_chars` 的工具结果换成截断版，最近 `keep_tool_outputs` 条保持原样。它不删除任何一项，`function_call` 与结果仍然成对；落库的内容不变。
 
 **长期记忆**是 `agent_memories` 表里按用户保存的少量事实，下一次运行开始时接在 instructions 后面：
 
@@ -73,7 +73,7 @@
 | 权限跟着会话走：隔了两层，知识库检索的受众仍然来自登录用户 | `SearchKnowledgeBase::handle()` |
 | 协调者和所有专员共用一份模型调用额度（`team_max_model_calls`，默认 8），用完就停，不给半截回复 | `CallBudget` |
 
-同一个问题用单个 Agent 加两个工具也能答，而且更省：这里协调者 2 次、每个专员 2 次，共 6 次模型调用，单 Agent 是 2～3 次。拆成多个的理由是工具清单和规则太多、互相干扰，或者各部分需要不同的权限；没有这些理由时不要拆。示例是同步执行的，没有落库与恢复，额度只数调用次数、不估算费用；需要这些时把专员的循环换成 `AgentRunner` 那样的可恢复运行。
+示例问题在这里用了 6 次模型调用：协调者 2 次、每个专员 2 次（`test_coordinator_delegates_to_specialists_and_combines_their_answers`）。同一个问题用单个 Agent 加两个工具的写法，本仓库没有实现，没有可比的数字。拆成多个之后，代码能保证的是上表那几条约束。示例是同步执行的，没有落库与恢复，额度只数调用次数、不估算费用；需要这些时把专员的循环换成 `AgentRunner` 那样的可恢复运行。
 
 ## 轨迹文件
 

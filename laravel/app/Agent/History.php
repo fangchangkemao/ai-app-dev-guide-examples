@@ -4,7 +4,7 @@ namespace App\Agent;
 
 /**
  * 7-5 Memory：短期记忆就是这次运行的 input（已经落库，见 AgentRun）。
- * 它每一步都在变长，其中最占地方的是工具结果。
+ * 它每一步都在变长；这里处理的是其中的工具结果。
  */
 final class History
 {

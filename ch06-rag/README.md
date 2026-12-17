@@ -27,7 +27,7 @@ Laravel 测试用 `tests/Support/FakeEmbeddings.php` 顶替 Embeddings 接口：
 
 ## 6-6 混合检索
 
-向量检索按「意思相近」找，对报错码、配置项名、版本号这类必须一字不差的词不可靠；关键词检索相反。`HybridRetriever` 两路各取 20 条候选，用 Reciprocal Rank Fusion 合并：每一路里第 r 名贡献 `1 / (60 + r)`，相加后排序。只用名次、不用原始分数，是因为余弦相似度和 BM25 不在一个量纲上。
+向量检索按向量的余弦相似度排序，关键词检索按查询里的词是否原样出现在片段里打分。`test_keyword_search_finds_the_exact_term_that_vectors_miss` 构造了一个只有关键词这一路能找到的片段（含报错码、向量与查询正交）；真实向量模型对这类词表现如何，本仓库没有测过。`HybridRetriever` 两路各取 20 条候选，用 Reciprocal Rank Fusion 合并：每一路里第 r 名贡献 `1 / (60 + r)`，相加后排序。只用名次、不用原始分数，是因为余弦相似度和 BM25 不在一个量纲上。
 
 - 关键词这一路不引入分词库：英文、数字、下划线连成的串算一个词，中文按相邻两字切。它是示例用的最小实现，数据量上去后换成数据库的全文索引（PostgreSQL 的 `tsvector`、MySQL 的 FULLTEXT、SQLite 的 FTS5）或搜索引擎，`KeywordSearch::search()` 的返回形状不变。
 - 两路查询都带 `whereIn('audience', ...)`，提问者看不到的片段在哪一路都不参与打分。
@@ -36,15 +36,15 @@ Laravel 测试用 `tests/Support/FakeEmbeddings.php` 顶替 Embeddings 接口：
 
 ## 6-7 重排序
 
-`RerankingRetriever` 先让里层检索多取 `rerank_pool`（12）条，再把问题和每条候选的开头 400 字交给模型排序，最后只留 `top_k` 条。多了一次模型调用，换来的是进入上下文的片段更准。
+`RerankingRetriever` 先让里层检索多取 `rerank_pool`（12）条，再把问题和每条候选的开头 400 字交给模型排序，最后只留 `top_k` 条。多了一次模型调用；重排后的顺序是否比第一轮更准，取决于模型和数据，本仓库没有测过。
 
 - 重排序只改变顺序。模型返回的编号超出范围、有重复、一个都没列、不是约定形状，或者请求失败，都退回第一轮的顺序，回答照常进行。
 - 模型没列出的候选接在后面，不会被删掉。
-- 示例用的是通用生成模型。专门的重排序模型（cross-encoder 或服务商的 rerank 接口）通常更便宜更快，本仓库没有接；换的时候实现同样的 `rerank()` 即可。
+- 示例用的是通用生成模型。专门的重排序模型（cross-encoder 或服务商的 rerank 接口）是另一种做法，本仓库没有接，也没有比较过两者的费用和速度；换的时候实现同样的 `rerank()` 即可。
 
 ## Token 计数
 
-`ContextBudget`（1-2）要求各项 Token 数由调用方用所选模型的计数方式得到。仓库不引入分词库，默认的 `ByteUpperBoundTokenCounter` 用 UTF-8 字节数作上界：只会少装，不会超预算，中文内容大约浪费一半以上的空间。接入真实分词器时，实现 `TokenCounter` 并在 `AppServiceProvider` 里改绑定。
+`ContextBudget`（1-2）要求各项 Token 数由调用方用所选模型的计数方式得到。仓库不引入分词库，默认的 `ByteUpperBoundTokenCounter` 用 UTF-8 字节数代替 Token 数。分词器按字节合并（每个 Token 至少覆盖一个字节）时，字节数不小于 Token 数，按它装箱不会超预算，但会少装；所选模型的分词器是否满足这个前提、少装多少，本仓库都没有核对。接入真实分词器时，实现 `TokenCounter` 并在 `AppServiceProvider` 里改绑定。
 
 ## 手动联调（会产生费用）
 
@@ -80,6 +80,6 @@ cd laravel && php artisan migrate && php artisan kb:index ../ch06-rag/docs
 
 3. `KbIndexer`：写入时把向量格式化成 `[0.1,0.2,...]` 字符串绑定到该列。
 
-权限过滤仍然写在 `WHERE` 里。近似索引先取最近的若干条再应用过滤条件，过滤掉的多时返回可能不足 `top_k` 条，需要按 pgvector 文档调整查询参数或改用分区、部分索引。
+权限过滤仍然写在 `WHERE` 里。近似索引与 `WHERE` 过滤一起用时能否取满 `top_k` 条，本仓库没有验证，使用前请查 pgvector 文档。
 
 以上 SQL 没有在本仓库里执行过，写法凭记忆，使用前请对照 pgvector 当前文档。
