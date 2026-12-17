@@ -15,7 +15,7 @@ use JsonException;
 /**
  * 10-7 AI 工单助手：从一段对话（10-2 的 chats）生成工单草稿。
  *
- * 模型只负责起草，存下来的是 status = draft 的一行；人在 TicketController::confirm 里确认后才变成 open。
+ * 模型只负责起草，存下来的是 status = draft 的一行；人在 SupportController::confirm 里确认后才变成 open。
  * 结构化输出和两层检查同第 4 章，请求经过第 9 章的调用层。
  */
 final class TicketDrafter

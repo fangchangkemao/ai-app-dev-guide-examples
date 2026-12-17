@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 /**
  * 10-1 Laravel 接入 LLM：一个控制器接上第 9 章的调用层。
  *
- * 2-3 的 PostSummaryController 自己发 HTTP 请求；这里只描述任务，
+ * 2-3 的 PostSummaryController 用的是 2-5 的 RetryingPostSummary，HTTP 请求和重试写在那个服务里；这里只描述任务，
  * 重试、截止时间、脱敏、调用记录、额度都由 ModelGateway 做。
  */
 final class ErrorExplainController extends Controller
