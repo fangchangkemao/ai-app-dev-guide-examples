@@ -12,7 +12,7 @@ final class UpstreamFailed extends RuntimeException
 
     /**
      * @param int $attempts 实际发出了几次请求
-     * @param bool $tryNextModel 要不要再试下一个模型；不重试的状态码、余额或额度类 429、总时间用完时为 false
+     * @param bool $tryNextModel 要不要再试下一个模型；不重试的状态码、余额与花费 / 用量上限类 429、总时间用完时为 false
      * @param string $reason 写进调用记录的失败类型：deadline、timeout、http_429 等，不含上游正文
      */
     public function __construct(

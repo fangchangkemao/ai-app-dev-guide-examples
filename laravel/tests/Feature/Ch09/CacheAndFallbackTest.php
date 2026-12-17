@@ -121,6 +121,21 @@ class CacheAndFallbackTest extends GatewayTestCase
         }
     }
 
+    public function test_spend_limit_429_is_sent_once_and_does_not_reach_the_fallback_model(): void
+    {
+        config(['services.ai.fallback_model' => 'backup-model']);
+        Http::fake(['api.openai.com/*' => Http::response(['error' => ['code' => 'project_spend_limit_exceeded']], 429)]);
+
+        try {
+            app(ModelGateway::class)->run($this->task(), $this->user->id);
+            $this->fail('应当抛出 AiUnavailable');
+        } catch (AiUnavailable $e) {
+            $this->assertSame('http_429', $e->reason);
+        }
+        Http::assertSentCount(1);
+        Http::assertNotSent(fn (Request $r): bool => $r['model'] === 'backup-model');
+    }
+
     public function test_fallback_result_is_not_cached(): void
     {
         config(['services.ai.fallback_model' => 'backup-model']);

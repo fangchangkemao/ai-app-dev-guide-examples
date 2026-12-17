@@ -22,11 +22,16 @@ class RetryPolicyTest extends TestCase
     {
         return [
             '429 短时限流' => [self::error(429, ['error' => ['type' => 'rate_limit_error', 'code' => 'slow_down']]), true],
-            '429 余额用完（code）' => [self::error(429, ['error' => ['code' => 'credit_balance_exhausted']]), false],
+            '429 没有 code（Rate limit reached for requests）' => [self::error(429, ['error' => ['message' => 'x']]), true],
+            '429 余额用完' => [self::error(429, ['error' => ['code' => 'credit_balance_exhausted']]), false],
+            '429 组织花费上限' => [self::error(429, ['error' => ['code' => 'organization_spend_limit_exceeded']]), false],
+            '429 项目花费上限' => [self::error(429, ['error' => ['code' => 'project_spend_limit_exceeded']]), false],
+            '429 Key 花费上限' => [self::error(429, ['error' => ['code' => 'api_key_spend_limit_exceeded']]), false],
+            '429 组织用量上限' => [self::error(429, ['error' => ['code' => 'organization_usage_limit_exceeded']]), false],
             '429 额度不足（type）' => [self::error(429, ['error' => ['type' => 'insufficient_quota']]), false],
             '500' => [self::error(500), true],
             '503' => [self::error(503), true],
-            '502 不在文档的错误表里' => [self::error(502), false],
+            '502 不在文档的错误码页里' => [self::error(502), false],
             '400' => [self::error(400), false],
             '401' => [self::error(401), false],
             '连接失败或超时' => [new ConnectionException('timeout'), false],

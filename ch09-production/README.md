@@ -46,20 +46,20 @@
 
 依据（2026-12-17 查阅）：
 
-- 错误码：<https://developers.openai.com/api/docs/guides/error-codes>。500 的处理建议是稍等后重试；503 是有 `Retry-After` 时照它等待后重试；429 有多种：其中「Credit balance exhausted」的 `error.code` 是 `credit_balance_exhausted`，文档写明这类错误的 `error.type` 仍可能是 `insufficient_quota`。
+- 错误码：<https://developers.openai.com/api/docs/guides/error-codes>。500 的处理建议是稍等后重试；503 是有 `Retry-After` 时照它等待后重试；429 的表里有 7 行：其中 5 行给了 `error.code`，处理办法是加余额或调上限（`credit_balance_exhausted`、`organization_spend_limit_exceeded`、`project_spend_limit_exceeded`、`api_key_spend_limit_exceeded`、`organization_usage_limit_exceeded`）；另两行（Rate limit reached for requests、Slow down）是放慢并遵守 `Retry-After`。页面另写明账单类错误的 `error.type` 仍可能是 `insufficient_quota`。
 - 限流：<https://developers.openai.com/api/docs/guides/rate-limits>。`Retry-After` 是「重试前至少等待的秒数」；重试间隔指数增长并加随机抖动；失败的请求也可能计入每分钟的限额。
 
 仓库里的做法（`RetryPolicyTest`、`RetryAndDeadlineTest`）：
 
 | 情况 | 做法 |
 |---|---|
-| 429（不是余额 / 额度类）、500、503 | 重试，一个模型上最多 `services.ai.max_attempts`（3）次请求 |
-| 429 且 `error.type` 是 `insufficient_quota` 或 `error.code` 是 `credit_balance_exhausted`（2-5 已不重试额度不足）；其余状态码 | 不重试，也不换模型 |
+| 429（不属于下一行）、500、503 | 重试，一个模型上最多 `services.ai.max_attempts`（3）次请求 |
+| 429 且 `error.type` 是 `insufficient_quota`，或 `error.code` 是上面那 5 个之一；其余状态码 | 不重试，也不换模型 |
 | 连接失败、读取超时 | 同一个模型上不重试（与 2-5 相同），换备用模型 |
 | 等待时间 | `[0, 500 × 2^n]` 毫秒内取随机数；响应带 `Retry-After`（秒）时不少于它 |
 | 总截止时间 | `AiTask::$deadlineSeconds`。每次请求的超时取「任务超时」和「剩余时间」里小的；要等的时间不短于剩余时间就停 |
 
-与 2-5 的差别：2-5 还重试 502，上面两页的错误表里没有 502，这里不重试；`Retry-After` 只认整数秒，日期写法忽略。
+错误码页里没有出现 502，这里不重试它。2-5 的 `RetryingPostSummary` 已改成同一组重试条件（原来重试 502、只看 `error.code` 的 `insufficient_quota`），与 2-5 的差别只剩 `Retry-After` 和总截止时间。`Retry-After` 只认整数秒，日期写法忽略。
 
 没有出处的取值：最多 3 次、基数 500 毫秒、默认单次超时 30 秒、默认总截止时间 60 秒，都是示例应用自己定的数。OpenAI 文档没有给出接口的默认超时。
 
@@ -113,7 +113,7 @@ OpenAI 的安全建议页（<https://developers.openai.com/api/docs/guides/safet
 ## 9-9 Fallback
 
 - 配了 `OPENAI_FALLBACK_MODEL` 时，主模型在重试用完后仍是 429 / 500 / 503，或连接失败、超时，就用备用模型再走一遍 9-3，共用剩下的时间。
-- 不换的：其余状态码（包括 400、401 和 502）、余额 / 额度类 429、总截止时间已到。
+- 不换的：其余状态码（包括 400、401 和 502）、余额与花费 / 用量上限类 429、总截止时间已到。
 - 都没有结果时：任务提供了 `degrade` 就返回它的结果（来源 `degraded`），否则抛 `AiUnavailable`。被输出检查拦下、超出额度、响应不可用（未完成、拒答、空文本）也走这一步。
 
 OpenAI 文档里没有查到关于备用模型的建议，这一节的做法是本仓库自己的设计。

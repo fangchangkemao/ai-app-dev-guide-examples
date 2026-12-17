@@ -40,7 +40,7 @@ class RetryingPostSummaryTest extends TestCase
     public function test_retries_temporary_server_errors_at_most_three_attempts(): void
     {
         Http::fake(['api.openai.com/*' => Http::sequence()
-            ->push([], 500)->push([], 502)->push([], 503)->push($this->ok())]);
+            ->push([], 500)->push([], 503)->push([], 503)->push($this->ok())]);
 
         try {
             app(RetryingPostSummary::class)->summarize('帖子');
@@ -51,17 +51,37 @@ class RetryingPostSummaryTest extends TestCase
         Http::assertSentCount(3);
     }
 
-    public function test_does_not_retry_insufficient_quota(): void
+    public static function notRetried(): array
     {
-        Http::fake(['api.openai.com/*' => Http::sequence()
-            ->push(['error' => ['code' => 'insufficient_quota']], 429)
-            ->push($this->ok())]);
+        return [
+            'type insufficient_quota' => [429, ['type' => 'insufficient_quota']],
+            'credit_balance_exhausted' => [429, ['code' => 'credit_balance_exhausted']],
+            'organization_spend_limit_exceeded' => [429, ['code' => 'organization_spend_limit_exceeded']],
+            'project_spend_limit_exceeded' => [429, ['code' => 'project_spend_limit_exceeded']],
+            'api_key_spend_limit_exceeded' => [429, ['code' => 'api_key_spend_limit_exceeded']],
+            'organization_usage_limit_exceeded' => [429, ['code' => 'organization_usage_limit_exceeded']],
+            '502（错误码页里没有）' => [502, []],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('notRetried')]
+    public function test_does_not_retry_billing_limits_or_502(int $status, array $error): void
+    {
+        Http::fake(['api.openai.com/*' => Http::sequence()->push(['error' => $error], $status)->push($this->ok())]);
 
         $this->expectException(RequestException::class);
         try {
             app(RetryingPostSummary::class)->summarize('帖子');
         } finally {
             Http::assertSentCount(1);
+        }
+    }
+
+    public function test_the_not_retried_codes_match_the_chapter_9_policy(): void
+    {
+        $source = file_get_contents(app_path('Services/RetryingPostSummary.php'));
+        foreach (\App\Ai\RetryPolicy::NOT_RETRIED_429_CODES as $code) {
+            $this->assertStringContainsString("'{$code}'", $source);
         }
     }
 

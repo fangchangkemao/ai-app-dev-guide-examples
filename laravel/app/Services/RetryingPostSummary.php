@@ -14,7 +14,9 @@ use RuntimeException;
  * 文章只给出 Http::...->retry(...)->post(...) 这一段（原文见 ch02-model-api/snippets/2-5.retry.snippet.php），
  * 没有给出类。本仓库把它包成一个服务，$key 和 $payload 的准备方式沿用 2-3 的 PostSummary，
  * 返回值的形状也与 PostSummary::summarize() 相同，PostSummaryController 注入的就是这个类。
- * retry() 的三个参数与原文一致。elapsed_ms 包含重试之间的等待。
+ * 重试条件在第 9 章之后按 OpenAI 错误码页（https://developers.openai.com/api/docs/guides/error-codes，2026-12-17 查阅）
+ * 改过两处：不再重试 502（页面的错误表里没有 502）；不重试的 429 改为看 error.type 的 insufficient_quota
+ * 和页面列出的余额、花费上限、用量上限几个 error.code。次数和退避的写法没有改。elapsed_ms 包含重试之间的等待。
  */
 final class RetryingPostSummary
 {
@@ -41,11 +43,15 @@ final class RetryingPostSummary
                     }
                     $status = $e->response->status();
                     if ($status === 429) {
-                        // 额度不足等待也没用，只重试短时限流
-                        return $e->response->json('error.code') !== 'insufficient_quota';
+                        // 余额、花费上限、用量上限类的 429 不重试，只重试短时限流
+                        return $e->response->json('error.type') !== 'insufficient_quota'
+                            && ! in_array($e->response->json('error.code'), [
+                                'credit_balance_exhausted', 'organization_spend_limit_exceeded', 'project_spend_limit_exceeded',
+                                'api_key_spend_limit_exceeded', 'organization_usage_limit_exceeded',
+                            ], true);
                     }
 
-                    return in_array($status, [500, 502, 503], true);
+                    return in_array($status, [500, 503], true);
                 },
             )
             ->post('https://api.openai.com/v1/responses', $payload);

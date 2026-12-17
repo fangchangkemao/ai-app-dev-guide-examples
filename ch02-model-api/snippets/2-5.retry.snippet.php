@@ -16,11 +16,15 @@ $response = Http::withToken($key)
             }
             $status = $e->response->status();
             if ($status === 429) {
-                // 额度不足等待也没用，只重试短时限流
-                return $e->response->json('error.code') !== 'insufficient_quota';
+                // 余额、花费上限、用量上限类的 429 不重试，只重试短时限流
+                return $e->response->json('error.type') !== 'insufficient_quota'
+                    && ! in_array($e->response->json('error.code'), [
+                        'credit_balance_exhausted', 'organization_spend_limit_exceeded', 'project_spend_limit_exceeded',
+                        'api_key_spend_limit_exceeded', 'organization_usage_limit_exceeded',
+                    ], true);
             }
 
-            return in_array($status, [500, 502, 503], true);
+            return in_array($status, [500, 503], true);
         },
     )
     ->post('https://api.openai.com/v1/responses', $payload);

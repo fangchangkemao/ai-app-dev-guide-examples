@@ -96,7 +96,7 @@ class PostSummaryTest extends TestCase
     public static function errorsThatWaitingCannotFix(): array
     {
         return [
-            '额度不足' => [429, ['error' => ['code' => 'insufficient_quota']]],
+            '额度不足' => [429, ['error' => ['type' => 'insufficient_quota']]],
             '请求有误' => [400, []],
             '密钥无效' => [401, []],
         ];

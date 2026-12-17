@@ -339,4 +339,6 @@ node ch02-model-api/node/summary.mjs
 
 第 9 章之后有一处不再逐字一致：`StreamSummaryController.php` 里的 cURL 调用移到了 `app/Ai/CurlStreamTransport.php`（cURL 选项不变），控制器改为通过 `StreamTransport` 接口取上游数据；回调里处理事件的那一段没有改。2-4 文章展示的仍是改动前的写法。
 
+同样在第 9 章之后，2-5 的 `retry()` 片段（`ch02-model-api/snippets/2-5.retry.snippet.php` 与 `RetryingPostSummary.php`，两者仍逐行一致）改了重试条件：不再重试 502；不重试的 429 改为看 `error.type` 的 `insufficient_quota` 和错误码页列出的 5 个 `error.code`。已发布的 2-5 文章在跟着修改之前展示的是旧条件。
+
 B1～B5 之后不再逐字一致的有三处，都已列在上面：2-3 文末的 `PostSummaryController.php`（B1，两行）、Python 与 Node 脚本（B3，各一行）、1-4 的示意结果（B2）。
