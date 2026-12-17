@@ -18,6 +18,7 @@ php artisan test
 | `POST /ai/assistant` | 第 5 章 | `app/Http/Controllers/CourseAssistantController.php` |
 | `POST /ai/kb/answer`；命令 `php artisan kb:index <目录>` | 第 6 章 | `app/Http/Controllers/KbAnswerController.php`、`app/Console/Commands/KbIndex.php` |
 | `POST /ai/agent/runs`（可带 `plan`，7-4）、`GET /ai/agent/runs/{id}`、`POST /ai/agent/runs/{id}/confirm` | 第 7 章 | `app/Http/Controllers/AgentRunController.php` |
+| `POST /ai/summary-tasks`、`GET /ai/summary-tasks/{id}`（9-2）、`GET /ai/audit`（9-8） | 第 9 章 | `app/Http/Controllers/SummaryTaskController.php`、`AiAuditController.php` |
 | `POST /ai/support/ask` | 7-7 | `app/Http/Controllers/SupportTeamController.php` |
 | `GET /login` | 仓库补充 | 只在 `APP_ENV=local` 生效的演示登录，不要带到线上 |
 

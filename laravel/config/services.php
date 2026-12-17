@@ -71,6 +71,15 @@ return [
         'max_attempts' => 3,
         // 9-4：结果缓存保留多久（秒）
         'cache_seconds' => 86400,
+        // 9-10：每个用户每天、每个任务最多请求几次模型；'*' 是没单独列出的任务的上限
+        'daily_calls' => ['*' => (int) env('AI_DAILY_CALLS', 50)],
+        // 9-10：每个用户每天的估算费用上限（美元）；留空不限
+        'daily_cost_usd' => env('AI_DAILY_COST_USD'),
+        // 9-2：每个用户同时在排队或执行的摘要任务上限；超过多少分钟没结束的任务不再占名额
+        'max_active_tasks' => 2,
+        'task_stale_minutes' => 15,
+        // 9-8：可以查看别人审计记录的用户 ID
+        'auditor_user_ids' => array_values(array_filter(array_map('intval', explode(',', (string) env('AI_AUDITOR_USER_IDS', ''))))),
         // 9-9：备用模型标识；留空就没有备用模型
         'fallback_model' => env('OPENAI_FALLBACK_MODEL'),
         // 9-5：估算费用用的单价（每百万 Token，美元），与第 7 章读同一组环境变量。

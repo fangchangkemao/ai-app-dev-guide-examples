@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AgentRunController;
+use App\Http\Controllers\AiAuditController;
 use App\Http\Controllers\CourseAssistantController;
 use App\Http\Controllers\InstallIssueController;
 use App\Http\Controllers\KbAnswerController;
 use App\Http\Controllers\PostSummaryController;
 use App\Http\Controllers\StreamSummaryController;
+use App\Http\Controllers\SummaryTaskController;
 use App\Http\Controllers\SupportTeamController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -87,4 +89,16 @@ Route::middleware('auth')->group(function () {
 // 7-7 多智能体协作：协调者 + 只读专员，同步返回
 Route::middleware(['auth', 'throttle:10,1'])->group(function () {
     Route::post('/ai/support/ask', SupportTeamController::class);
+});
+
+/*
+|--------------------------------------------------------------------------
+| 第 9 章 AI 应用工程化
+|--------------------------------------------------------------------------
+| 9-2：提交摘要任务计入限流，查询状态不计。9-8：审计记录只有查询，没有写入的路由。
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/ai/summary-tasks/{task}', [SummaryTaskController::class, 'show']);
+    Route::post('/ai/summary-tasks', [SummaryTaskController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/ai/audit', AiAuditController::class);
 });

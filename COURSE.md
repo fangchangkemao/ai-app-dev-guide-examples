@@ -130,20 +130,21 @@
 
 ### 第 9 章 AI 应用工程化（`ch09-production/`，目录沿用旧名）
 
-每篇都要代码和测试。
+代码在 `laravel/app/Ai/`，测试在 `laravel/tests/Feature/Ch09/`、`tests/Unit/Ch09/`。说明见 `ch09-production/README.md`。
 
-| 小节 | 计划的代码 | 复用 |
+| 小节 | 仓库里的文件（`laravel/` 下） | 检查 |
 |---|---|---|
-| 9-1 应用架构 | 统一的调用层 | `OpenAiResponses` |
-| 9-2 异步处理 | 队列任务、状态查询、并发上限 | 7 章的队列任务 |
-| 9-3 Timeout 与 Retry | `Retry-After`、退避、总截止时间 | 2-5 |
-| 9-4 Cache | 按模型 + Prompt 版本 + 输入缓存 | 3-5 |
-| 9-5 Observability | 调用记录表 | 2-6、`agent_steps` |
-| 9-6 Evaluation | 评估命令进 CI | 3-6、`RetrievalEval` |
-| 9-7 Production Safety | 发送前脱敏、输出检查、注入回归 | 3-4 |
-| 9-8 权限与审计 | 审计表与查询接口 | 3-4、6 章受众、7 章确认 |
-| 9-9 Fallback | 备用模型与降级 | 9-3 |
-| 9-10 成本管理 | 额度与用量报表 | 2-6、7 章费用上限 |
+| 9-1 应用架构 | `app/Ai/ModelGateway.php`、`AiTask.php`、`AiResult.php`、`AiUnavailable.php` | `tests/Feature/Ch09/RetryAndDeadlineTest.php` 及以下各项 |
+| 9-2 异步处理 | `app/Jobs/RunSummaryTask.php`、`app/Models/SummaryTask.php`、`app/Http/Controllers/SummaryTaskController.php` | `tests/Feature/Ch09/SummaryTaskTest.php` |
+| 9-3 Timeout 与 Retry | `app/Ai/RetryPolicy.php`、`RetryingCaller.php`、`Deadline.php`、`UpstreamFailed.php` | `tests/Unit/Ch09/RetryPolicyTest.php`、`tests/Feature/Ch09/RetryAndDeadlineTest.php` |
+| 9-4 Cache | `app/Ai/ResultCache.php` | `tests/Feature/Ch09/CacheAndFallbackTest.php` |
+| 9-5 Observability | `app/Models/AiCall.php`、迁移 `2026_12_19_000000_create_ai_calls_table.php` | `tests/Feature/Ch09/CallRecordTest.php` |
+| 9-6 Evaluation | `app/Console/Commands/AiEval.php` | `tests/Feature/Ch09/EvalCommandTest.php` |
+| 9-7 Production Safety | `app/Ai/Redactor.php`、`OutputGuard.php`、`ch09-production/injection-cases.json` | `tests/Unit/Ch09/RedactorTest.php`、`tests/Feature/Ch09/SafetyTest.php` |
+| 9-8 权限与审计 | `app/Models/AiAuditLog.php`、`app/Http/Controllers/AiAuditController.php`、迁移 `2026_12_19_000001_create_ai_audit_and_summary_tasks.php` | `tests/Feature/Ch09/AuditTest.php` |
+| 9-9 Fallback | `app/Ai/ModelGateway.php`（模型循环、`unavailable()`） | `tests/Feature/Ch09/CacheAndFallbackTest.php` |
+| 9-10 成本管理 | `app/Ai/DailyQuota.php`、`app/Console/Commands/AiUsage.php` | `tests/Feature/Ch09/QuotaAndUsageTest.php` |
+| 2-4 流式接口改造 | `app/Ai/StreamTransport.php`、`CurlStreamTransport.php` | `tests/Feature/Ch09/StreamTransportTest.php` |
 
 ### 第 10 章 实战项目（`ch10-capstone/`）
 
