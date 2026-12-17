@@ -1,0 +1,25 @@
+diff --git a/app/Services/Export.php b/app/Services/Export.php
+index 1111111..2222222 100644
+--- a/app/Services/Export.php
++++ b/app/Services/Export.php
+@@ -10,6 +10,9 @@ final class Export
+     public function run(array $rows): string
+     {
+         $path = storage_path('export.csv');
++        Log::info('export.started', ['rows' => $rows]);
++        $response = Http::get($this->endpoint);
++        $data = $response->json();
+         file_put_contents($path, $this->csv($rows));
+ 
+         return $path;
+diff --git a/composer.json b/composer.json
+index 3333333..4444444 100644
+--- a/composer.json
++++ b/composer.json
+@@ -8,5 +8,6 @@
+     "require": {
+         "php": "^8.4",
+-        "laravel/framework": "^13.0"
++        "laravel/framework": "^13.0",
++        "example/csv-writer": "^2.0"
+     },

@@ -5,7 +5,13 @@ namespace App\Providers;
 use App\Agent\AgentRunner;
 use App\Ai\CurlStreamTransport;
 use App\Ai\StreamTransport;
+use App\Agent\MemoryStore;
+use App\Agent\Planner;
+use App\Capstone\CreateSupportTicket;
+use App\Capstone\KbSearchOrNothing;
 use App\Capstone\OrderStatusLookup;
+use App\Capstone\SupportDesk;
+use App\Tools\RememberPreference;
 use App\Agent\Team\Coordinator;
 use App\Agent\Team\Specialist;
 use App\Rag\ByteUpperBoundTokenCounter;
@@ -83,6 +89,27 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind('capstone.orders', fn ($app): Specialist => new Specialist('orders', '查询当前用户的订单状态',
             '你只回答与当前用户订单状态有关的问题，必须先调用工具查询，不要猜测物流进度。'.$rules,
             new ToolRegistry(new OrderStatusLookup()), $app->make(OpenAiResponses::class)));
+
+        // 10-6：客服 = 7-7 的协调者 + 知识库、订单两个只读专员。和 7-7 的那一组分开装配，互不影响
+        $this->app->bind(SupportDesk::class, function ($app) use ($rules): SupportDesk {
+            $client = $app->make(OpenAiResponses::class);
+
+            return new SupportDesk(new Coordinator(
+                $client,
+                $app->make('capstone.orders'),
+                new Specialist('kb', '查找知识库里的规则与说明（退款、发票、安装等）', '你只依据知识库检索到的片段回答，并写明出自哪篇文档的哪一节。'.$rules,
+                    new ToolRegistry(new KbSearchOrNothing($app->make(SearchKnowledgeBase::class))), $client),
+            ));
+        });
+
+        // 10-9：售后 Agent = 第 7 章的 AgentRunner + 更长的工具清单。两个写入工具都要人确认
+        $this->app->bind('capstone.agent', fn ($app): AgentRunner => new AgentRunner(
+            $app->make(OpenAiResponses::class),
+            new ToolRegistry(new CoursePurchaseLookup(), new CreateRefundRequest(), new OrderStatusLookup(),
+                new CreateSupportTicket(), $app->make(RememberPreference::class)),
+            $app->make(Planner::class),
+            $app->make(MemoryStore::class),
+        ));
     }
 
     /**

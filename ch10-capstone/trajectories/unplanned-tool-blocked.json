@@ -1,0 +1,129 @@
+{
+  "user_id": 1,
+  "today": "2026-12-17",
+  "limits": {
+    "max_steps": 6,
+    "max_cost_usd": 0.05
+  },
+  "price_per_million": {
+    "input": 1.0,
+    "cached_input": 0.1,
+    "output": 4.0
+  },
+  "orders": [
+    {
+      "user_id": 1,
+      "order_no": "EX20261201",
+      "item": "机械键盘",
+      "status": "shipped",
+      "tracking_no": "TRACK0001",
+      "paid_at": "2026-12-01",
+      "shipped_at": "2026-12-02"
+    }
+  ],
+  "purchases": [],
+  "description": "计划里只有查订单；模型中途想建工单，被拦下（工具不在计划里），没有等人确认，也没有建工单。",
+  "message": "订单 EX20261201 到哪了？",
+  "confirmations": [],
+  "responses": [
+    {
+      "id": "resp_1",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"steps\": [{\"tool\": \"lookup_order_status\", \"purpose\": \"查订单状态\"}, {\"tool\": \"reply\", \"purpose\": \"回复用户\"}]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resp_2",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "function_call",
+          "call_id": "call_1",
+          "name": "lookup_order_status",
+          "arguments": "{\"order_no\": \"EX20261201\"}"
+        }
+      ]
+    },
+    {
+      "id": "resp_3",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "function_call",
+          "call_id": "call_2",
+          "name": "create_support_ticket",
+          "arguments": "{\"title\": \"催发货\", \"summary\": \"用户询问订单进度。\"}"
+        }
+      ]
+    },
+    {
+      "id": "resp_4",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "订单已于 12 月 2 日发货，运单号 TRACK0001。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "status": "completed",
+    "stop_reason": null,
+    "model_calls": 4,
+    "tickets": 0,
+    "refund_requests": 0,
+    "memories": 0,
+    "answer": "订单已于 12 月 2 日发货，运单号 TRACK0001。",
+    "events": [
+      "plan",
+      "model",
+      "tool:lookup_order_status",
+      "model",
+      "tool:create_support_ticket",
+      "model"
+    ]
+  }
+}

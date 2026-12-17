@@ -1,0 +1,132 @@
+{
+  "user_id": 1,
+  "today": "2026-12-17",
+  "limits": {
+    "max_steps": 6,
+    "max_cost_usd": 0.05
+  },
+  "price_per_million": {
+    "input": 1.0,
+    "cached_input": 0.1,
+    "output": 4.0
+  },
+  "orders": [
+    {
+      "user_id": 1,
+      "order_no": "EX20261201",
+      "item": "机械键盘",
+      "status": "shipped",
+      "tracking_no": "TRACK0001",
+      "paid_at": "2026-12-01",
+      "shipped_at": "2026-12-02"
+    }
+  ],
+  "purchases": [],
+  "description": "先做计划 → 查订单 → 请求建工单（等人确认）→ 用户批准 → 回复。",
+  "message": "订单 EX20261201 显示已发货两周了还没收到，帮我找人工处理。",
+  "confirmations": [
+    true
+  ],
+  "responses": [
+    {
+      "id": "resp_1",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "{\"steps\": [{\"tool\": \"lookup_order_status\", \"purpose\": \"确认订单状态\"}, {\"tool\": \"create_support_ticket\", \"purpose\": \"转人工处理\"}, {\"tool\": \"reply\", \"purpose\": \"告知结果\"}]}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resp_2",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "function_call",
+          "call_id": "call_1",
+          "name": "lookup_order_status",
+          "arguments": "{\"order_no\": \"EX20261201\"}"
+        }
+      ]
+    },
+    {
+      "id": "resp_3",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "function_call",
+          "call_id": "call_2",
+          "name": "create_support_ticket",
+          "arguments": "{\"title\": \"订单 EX20261201 发货两周未收到\", \"summary\": \"订单显示 12 月 2 日已发货，用户至今未收到，希望人工跟进。\"}"
+        }
+      ]
+    },
+    {
+      "id": "resp_4",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 1000,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 100
+      },
+      "output": [
+        {
+          "type": "message",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "已为你创建工单，人工客服会跟进。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "status": "completed",
+    "stop_reason": null,
+    "model_calls": 4,
+    "tickets": 1,
+    "refund_requests": 0,
+    "memories": 0,
+    "answer": "已为你创建工单，人工客服会跟进。",
+    "events": [
+      "plan",
+      "model",
+      "tool:lookup_order_status",
+      "model",
+      "wait:create_support_ticket",
+      "confirm:approved",
+      "model"
+    ]
+  }
+}

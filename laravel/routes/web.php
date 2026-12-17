@@ -1,9 +1,11 @@
 <?php
 
+use App\Capstone\AfterSalesController;
 use App\Capstone\ChatController;
 use App\Capstone\ErrorExplainController;
 use App\Capstone\FeedbackController;
 use App\Capstone\OrderAssistantController;
+use App\Capstone\SupportController;
 use App\Http\Controllers\AgentRunController;
 use App\Http\Controllers\AiAuditController;
 use App\Http\Controllers\CourseAssistantController;
@@ -122,5 +124,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/ai/chats/{chat}/messages', [ChatController::class, 'send']); // 10-2
         Route::post('/ai/feedback/analyze', FeedbackController::class);           // 10-3
         Route::post('/ai/orders/ask', OrderAssistantController::class);           // 10-4
+        Route::post('/ai/desk/ask', [SupportController::class, 'ask']);           // 10-6
+        Route::post('/ai/chats/{chat}/ticket-draft', [SupportController::class, 'draft']); // 10-7
+        Route::post('/ai/after-sales/runs', [AfterSalesController::class, 'store']);        // 10-9
+        Route::post('/ai/after-sales/runs/{run}/confirm', [AfterSalesController::class, 'confirm']);
     });
+    Route::post('/ai/tickets/{ticket}/confirm', [SupportController::class, 'confirm']); // 10-7：确认草稿不请求模型
+    Route::get('/ai/after-sales/runs/{run}', [AfterSalesController::class, 'show']);    // 10-9
 });

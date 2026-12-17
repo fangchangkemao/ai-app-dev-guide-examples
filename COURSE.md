@@ -148,20 +148,22 @@
 
 ### 第 10 章 实战项目（`ch10-capstone/`）
 
-每篇一个能跑的功能和测试。
+新代码在 `laravel/app/Capstone/`，测试在 `laravel/tests/Feature/Ch10/`。说明见 `ch10-capstone/README.md`。
 
-| 小节 | 功能 | 复用 |
-|---|---|---|
-| 10-1 Laravel 接入 LLM | 从空项目到第一个接口 | 2-3 |
-| 10-2 Streaming Chat | 多轮流式对话 | 2-4、1-2 |
-| 10-3 Structured Output 用户反馈分析 | 反馈分类与汇总 | 第 4 章 |
-| 10-4 Tool Calling 查询订单状态 | 只读订单查询 | 第 5 章 |
-| 10-5 RAG 知识库 | 入库命令 + 带引用问答 | 第 6 章 |
-| 10-6 AI 客服 | 知识库 + 订单 + 转人工 | 7-7、10-4、10-5 |
-| 10-7 AI 工单助手 | 工单草稿，人确认后创建 | 第 4 章、7 章确认 |
-| 10-8 AI 代码 Review | 对 diff 给结构化意见 | 第 4 章、8-5 |
-| 10-9 AI Agent 实战 | 带计划、记忆、上限的售后 Agent | 第 7 章 |
-| 10-10 Production Checklist | 清单 + 自检命令 | 第 9 章 |
+| 小节 | 仓库里的文件（`laravel/` 下） | 路由 / 命令 | 检查（`tests/Feature/Ch10/`） |
+|---|---|---|---|
+| 10-1 Laravel 接入 LLM | `app/Capstone/ErrorExplainController.php` | `POST /ai/explain-error` | `ErrorExplainTest.php` |
+| 10-2 Streaming Chat | `app/Capstone/ChatController.php`、`ChatHistory.php`、`ResponseStream.php` | `POST /ai/chats`、`GET /ai/chats/{id}`、`POST /ai/chats/{id}/messages` | `StreamingChatTest.php` |
+| 10-3 Structured Output 用户反馈分析 | `app/Capstone/FeedbackAnalyzer.php`、`FeedbackController.php` | `POST /ai/feedback/analyze` | `FeedbackAnalysisTest.php` |
+| 10-4 Tool Calling 查询订单状态 | `app/Capstone/OrderStatusLookup.php`、`OrderAssistantController.php` | `POST /ai/orders/ask` | `OrderStatusTest.php` |
+| 10-5 RAG 知识库 | `resources/views/kb.blade.php`（接口与命令是第 6 章的） | `GET /ai/kb` | `KbPageTest.php` |
+| 10-6 AI 客服 | `app/Capstone/SupportDesk.php`、`KbSearchOrNothing.php`、`SupportController.php` | `POST /ai/desk/ask` | `SupportDeskTest.php` |
+| 10-7 AI 工单助手 | `app/Capstone/TicketDrafter.php`、`SupportController.php` | `POST /ai/chats/{id}/ticket-draft`、`POST /ai/tickets/{id}/confirm` | `TicketDraftTest.php` |
+| 10-8 AI 代码 Review | `app/Capstone/DiffReviewer.php`、`DiffParser.php`、`app/Console/Commands/AiReview.php`、`ch10-capstone/sample.diff` | `php artisan ai:review` | `DiffReviewTest.php` |
+| 10-9 AI Agent 实战 | `app/Capstone/AfterSalesController.php`、`CreateSupportTicket.php`、`app/Jobs/AdvanceAfterSalesRun.php`、`ch10-capstone/trajectories/` | `POST /ai/after-sales/runs`、`GET …/{id}`、`POST …/{id}/confirm` | `AfterSalesAgentTest.php` |
+| 10-10 Production Checklist | `app/Console/Commands/AiChecklist.php`、`ch10-capstone/production-checklist.md` | `php artisan ai:checklist` | `ChecklistCommandTest.php` |
+
+第 10 章对前面章节的类只有一处改动：`app/Ai/AiTask.php` 增加可选的 `format`，`ModelGateway` 在它不为空时放进请求体的 `text.format`；不传时请求体不变。9-1 文章里 `AiTask` 的参数列表比仓库少这一项。
 
 ### 第 11 章 附录（`ch11-appendix/`）
 
